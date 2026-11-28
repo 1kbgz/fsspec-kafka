@@ -3,7 +3,10 @@ use std::{collections::HashMap, sync::Mutex, time::Duration};
 use fsspec_kafka::{NewMessage, TransactionOptions, TransactionalProducer};
 use fsspec_rs::{ErrorKind, OperationError};
 use pyo3::{
-    exceptions::{PyFileNotFoundError, PyOSError, PyPermissionError, PyValueError},
+    exceptions::{
+        PyFileExistsError, PyFileNotFoundError, PyNotImplementedError, PyOSError,
+        PyPermissionError, PyValueError,
+    },
     prelude::*,
 };
 
@@ -15,8 +18,10 @@ type InputMessage = (
     Vec<(String, Option<Vec<u8>>)>,
 );
 
-fn py_error(error: OperationError) -> PyErr {
+pub(crate) fn py_error(error: OperationError) -> PyErr {
     let exception = match error.kind() {
+        ErrorKind::AlreadyExists => PyFileExistsError::new_err(error.to_string()),
+        ErrorKind::NotSupported => PyNotImplementedError::new_err(error.to_string()),
         ErrorKind::Invalid => PyValueError::new_err(error.to_string()),
         ErrorKind::NotFound => PyFileNotFoundError::new_err(error.to_string()),
         ErrorKind::PermissionDenied => PyPermissionError::new_err(error.to_string()),

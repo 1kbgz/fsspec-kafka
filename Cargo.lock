@@ -805,7 +805,10 @@ dependencies = [
  "fsspec_rs",
  "futures-executor",
  "rdkafka",
+ "serde",
  "serde_json",
+ "sha2",
+ "uuid",
 ]
 
 [[package]]
@@ -818,6 +821,7 @@ dependencies = [
  "fsspec_rs",
  "fsspec_sys",
  "pyo3",
+ "serde_json",
 ]
 
 [[package]]
