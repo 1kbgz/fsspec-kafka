@@ -199,3 +199,16 @@ def test_failed_delivery_requires_abort_before_reuse(destination):
         assert rows[0]["headers"] == [("null", None), ("empty", b"")]
     finally:
         producer.close()
+
+
+def test_context_exit_after_explicit_publication_or_abort(destination):
+    config, fs, (data, _) = destination
+    with TransactionalProducer(config, transactional_id=data) as producer:
+        producer.produce(data, [ProducerMessage(b"explicit", partition=0)])
+        producer.commit()
+    assert_visible(fs, data, [b"explicit"])
+    with pytest.raises(RuntimeError), TransactionalProducer(config, transactional_id=data) as producer:
+        producer.produce(data, [ProducerMessage(b"discarded", partition=0)])
+        producer.abort()
+        raise RuntimeError("after abort")
+    assert values(fs, data) == [b"explicit"]
