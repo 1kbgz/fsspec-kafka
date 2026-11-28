@@ -5,6 +5,7 @@ import fsspec_rs
 
 from .filesystem import KafkaFile, KafkaFileSystem, KafkaHistoryFileSystem, KafkaRecordsFileSystem, KafkaStream, KafkaTimeFileSystem
 from .fsspec_kafka import builtin_features, librdkafka_version, linked_to_libfsspec, list_topics
+from .transaction import ProducedOffset, ProducerMessage, TransactionalProducer
 
 __all__ = (
     "KafkaFile",
@@ -13,6 +14,9 @@ __all__ = (
     "KafkaRecordsFileSystem",
     "KafkaStream",
     "KafkaTimeFileSystem",
+    "ProducedOffset",
+    "ProducerMessage",
+    "TransactionalProducer",
     "builtin_features",
     "librdkafka_version",
     "linked_to_libfsspec",

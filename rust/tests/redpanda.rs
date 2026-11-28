@@ -720,6 +720,19 @@ fn records_round_trip_on_a_compacted_topic() {
         fs.backend().topic_config(&name).unwrap()["cleanup.policy"],
         "compact"
     );
+    // Topic creation can finish before all partition leaders serve offset requests.
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    for partition in 0..3 {
+        loop {
+            match fs.backend().watermarks(&name, partition) {
+                Ok(_) => break,
+                Err(error) => {
+                    assert!(std::time::Instant::now() < deadline, "{error}");
+                    std::thread::sleep(Duration::from_millis(50));
+                }
+            }
+        }
+    }
     let root = name.clone();
     let binary = (0..=255).collect::<Vec<u8>>();
 
@@ -836,4 +849,99 @@ fn streams_follow_new_messages_and_resume() {
         poll_messages(&mut from_start, 4),
         (0..4).map(|offset| (0, offset)).collect::<Vec<_>>()
     );
+}
+
+#[test]
+fn transactional_publication_abort_and_fencing() {
+    let Ok(bootstrap) = std::env::var("KAFKA_TEST_BOOTSTRAP") else {
+        return;
+    };
+    use fsspec_kafka::{
+        PartitionRange, TransactionOptions, TransactionState, TransactionalProducer,
+    };
+    let data = Topic::create(&bootstrap, 1, 0);
+    let markers = Topic::create(&bootstrap, 1, 0);
+    let config = HashMap::from([("bootstrap.servers".into(), bootstrap)]);
+    let backend = RdKafkaBackend::new(&config, TIMEOUT).unwrap();
+    let raw = RdKafkaBackend::new(
+        &HashMap::from_iter(
+            config
+                .clone()
+                .into_iter()
+                .chain([("isolation.level".into(), "read_uncommitted".into())]),
+        ),
+        TIMEOUT,
+    )
+    .unwrap();
+    let read = |backend: &RdKafkaBackend, topic: &str| {
+        let high = backend.watermarks(topic, 0).unwrap().high;
+        backend
+            .read(
+                topic,
+                vec![PartitionRange {
+                    partition: 0,
+                    start: 0,
+                    end: high,
+                }],
+            )
+            .unwrap()
+            .map(|r| r.unwrap().value.unwrap())
+            .collect::<Vec<_>>()
+    };
+    let assert_visible = |topic: &str, expected: Vec<Vec<u8>>| {
+        let deadline = std::time::Instant::now() + TIMEOUT;
+        loop {
+            let seen = read(&backend, topic);
+            if seen == expected {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "committed visibility: {seen:?}, expected {expected:?}"
+            );
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    };
+    let msg = |v: &str| {
+        vec![NewMessage {
+            partition: Some(0),
+            value: Some(v.as_bytes().to_vec()),
+            ..Default::default()
+        }]
+    };
+    let id = format!("{}-producer", data.name);
+    let mut first =
+        TransactionalProducer::new(&config, &id, TransactionOptions::default()).unwrap();
+    first.begin().unwrap();
+    first.produce(&data.name, msg("pending")).unwrap();
+    assert_eq!(read(&raw, &data.name), vec![b"pending".to_vec()]);
+    assert!(read(&backend, &data.name).is_empty());
+    first.abort().unwrap();
+    assert!(read(&backend, &data.name).is_empty());
+    first.begin().unwrap();
+    first.produce(&data.name, msg("committed")).unwrap();
+    first.produce(&markers.name, msg("receipt")).unwrap();
+    first.commit().unwrap();
+    assert_visible(&data.name, vec![b"committed".to_vec()]);
+    assert_visible(&markers.name, vec![b"receipt".to_vec()]);
+    first.begin().unwrap();
+    first.produce(&data.name, msg("old epoch")).unwrap();
+    let mut replacement =
+        TransactionalProducer::new(&config, &id, TransactionOptions::default()).unwrap();
+    assert!(first.commit().is_err());
+    assert_eq!(first.state(), TransactionState::Failed);
+    replacement.begin().unwrap();
+    replacement.produce(&data.name, msg("new epoch")).unwrap();
+    replacement.commit().unwrap();
+    replacement.close().unwrap();
+    assert_visible(
+        &data.name,
+        vec![b"committed".to_vec(), b"new epoch".to_vec()],
+    );
+    let mut unfinished =
+        TransactionalProducer::new(&config, &id, TransactionOptions::default()).unwrap();
+    unfinished.begin().unwrap();
+    unfinished.produce(&data.name, msg("dropped")).unwrap();
+    drop(unfinished);
+    assert_eq!(read(&backend, &data.name).len(), 2);
 }
