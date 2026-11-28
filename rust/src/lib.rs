@@ -13,6 +13,7 @@ mod path;
 mod read;
 mod records;
 mod stream;
+mod transaction;
 mod write;
 
 pub use backend::{
@@ -25,6 +26,7 @@ pub use path::{Bucket, KafkaPath, KafkaView, TimeLevel, Window};
 pub use read::{message_schema, EncodedFile, MessageBatches, ValueFormat};
 pub use records::{RecordIndex, RecordLocation, RECORDS_TOPIC_CONFIG};
 pub use stream::{MessageTail, StreamStart};
+pub use transaction::{TransactionOptions, TransactionState, TransactionalProducer};
 pub use write::{MessageColumns, MessageWriter};
 
 /// Version of the linked librdkafka.

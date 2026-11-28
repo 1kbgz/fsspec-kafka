@@ -146,6 +146,9 @@ impl RdKafkaBackend {
         for (key, value) in config {
             client_config.set(key, value);
         }
+        if client_config.get("isolation.level").is_none() {
+            client_config.set("isolation.level", "read_committed");
+        }
         client_config
             .set("enable.auto.commit", "false")
             .set("allow.auto.create.topics", "false");
@@ -246,31 +249,7 @@ impl KafkaBackend for RdKafkaBackend {
         let mut pending = VecDeque::new();
         let mut offsets = Vec::with_capacity(messages.len());
         for message in &messages {
-            let mut record = FutureRecord::<[u8], [u8]>::to(topic);
-            if let Some(partition) = message.partition {
-                record = record.partition(partition);
-            }
-            if let Some(timestamp_ms) = message.timestamp_ms {
-                record = record.timestamp(timestamp_ms);
-            }
-            if !message.headers.is_empty() {
-                let headers = message.headers.iter().fold(
-                    OwnedHeaders::new_with_capacity(message.headers.len()),
-                    |headers, (key, value)| {
-                        headers.insert(Header {
-                            key,
-                            value: value.as_deref(),
-                        })
-                    },
-                );
-                record = record.headers(headers);
-            }
-            if let Some(key) = &message.key {
-                record = record.key(key.as_slice());
-            }
-            if let Some(value) = &message.value {
-                record = record.payload(value.as_slice());
-            }
+            let mut record = message_record(topic, message);
             loop {
                 match producer.send_result(record) {
                     Ok(delivery) => {
@@ -358,6 +337,7 @@ impl RdKafkaBackend {
         let mut config = self.config.clone();
         let producer = config
             .remove("enable.auto.commit")
+            .remove("isolation.level")
             .set("enable.idempotence", "true")
             .set("acks", "all")
             .create()
@@ -550,4 +530,36 @@ fn delivered(delivery: DeliveryFuture) -> FsResult<MessageOffset> {
 
 fn kafka_error(error: KafkaError) -> FsError {
     FsError::Other(error.to_string())
+}
+
+pub(crate) fn message_record<'a>(
+    topic: &'a str,
+    message: &'a NewMessage,
+) -> FutureRecord<'a, [u8], [u8]> {
+    let mut record = FutureRecord::to(topic);
+    if let Some(partition) = message.partition {
+        record = record.partition(partition);
+    }
+    if let Some(timestamp_ms) = message.timestamp_ms {
+        record = record.timestamp(timestamp_ms);
+    }
+    if !message.headers.is_empty() {
+        let headers = message.headers.iter().fold(
+            OwnedHeaders::new_with_capacity(message.headers.len()),
+            |headers, (key, value)| {
+                headers.insert(Header {
+                    key,
+                    value: value.as_deref(),
+                })
+            },
+        );
+        record = record.headers(headers);
+    }
+    if let Some(key) = &message.key {
+        record = record.key(key.as_slice());
+    }
+    if let Some(value) = &message.value {
+        record = record.payload(value.as_slice());
+    }
+    record
 }
