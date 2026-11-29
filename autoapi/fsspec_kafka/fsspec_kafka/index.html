@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="test_brokers" href="../../test_brokers/index.html" />
+    <link rel="next" title="fsspec_kafka.transaction" href="../transaction/index.html" />
     <link rel="prev" title="fsspec_kafka.filesystem" href="../filesystem/index.html" />
     <script>
       (function () {
@@ -117,6 +117,11 @@
       <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../transaction/index.html">
+      <span class="fd-link-text">fsspec_kafka.transaction</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -126,13 +131,13 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../../test_registry/index.html">
-      <span class="fd-link-text">test_registry</span>
+    <a class="fd-link" href="../../test_describe/index.html">
+      <span class="fd-link-text">test_describe</span>
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="../../test_describe/index.html">
-      <span class="fd-link-text">test_describe</span>
+    <a class="fd-link" href="../../test_registry/index.html">
+      <span class="fd-link-text">test_registry</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -141,8 +146,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_transactions/index.html">
+      <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../test_storage_options/index.html">
       <span class="fd-link-text">test_storage_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_transaction_options/index.html">
+      <span class="fd-link-text">test_transaction_options</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -273,6 +288,27 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.RustKafkaFs.stream">RustKafkaFs.stream()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer">RustTransactionalProducer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.state">RustTransactionalProducer.state</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.begin">RustTransactionalProducer.begin()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.produce">RustTransactionalProducer.produce()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.commit">RustTransactionalProducer.commit()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.abort">RustTransactionalProducer.abort()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close">RustTransactionalProducer.close()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -306,6 +342,9 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustKafkaFs" title="fsspec_kafka.fsspec_kafka.RustKafkaFs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustKafkaFs</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer" title="fsspec_kafka.fsspec_kafka.RustTransactionalProducer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustTransactionalProducer</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -482,6 +521,41 @@
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">RustTransactionalProducer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transactional_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_batch_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_batch_messages</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer" title="Link to this definition">¶</a></dt>
+<dd><dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.state">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">state</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.state" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.begin">
+<span class="sig-name descname"><span class="pre">begin</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.begin" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.produce">
+<span class="sig-name descname"><span class="pre">produce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">messages</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.produce" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.commit">
+<span class="sig-name descname"><span class="pre">commit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.commit" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.abort">
+<span class="sig-name descname"><span class="pre">abort</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.abort" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
@@ -495,10 +569,10 @@
       <span class="fd-pagination-title">fsspec_kafka.filesystem</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../../test_brokers/index.html" title="Next: test_brokers">
+  <a class="fd-pagination-card fd-pagination-next" href="../transaction/index.html" title="Next: fsspec_kafka.transaction">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">test_brokers</span>
+      <span class="fd-pagination-title">fsspec_kafka.transaction</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -616,6 +690,27 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.RustKafkaFs.stream">RustKafkaFs.stream()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer">RustTransactionalProducer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.state">RustTransactionalProducer.state</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.begin">RustTransactionalProducer.begin()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.produce">RustTransactionalProducer.produce()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.commit">RustTransactionalProducer.commit()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.abort">RustTransactionalProducer.abort()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close">RustTransactionalProducer.close()</a>
   </li>
 </ul>
 

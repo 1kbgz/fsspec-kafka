@@ -1,0 +1,25 @@
+test_transaction_options
+========================
+
+.. py:module:: test_transaction_options
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_transaction_options.test_invalid_transaction_options_fail_before_connecting
+   test_transaction_options.test_conflicting_transactional_id_is_rejected
+   test_transaction_options.test_invalid_native_configuration_has_structured_error
+
+
+Module Contents
+---------------
+
+.. py:function:: test_invalid_transaction_options_fail_before_connecting(options)
+
+.. py:function:: test_conflicting_transactional_id_is_rejected()
+
+.. py:function:: test_invalid_native_configuration_has_structured_error()
+

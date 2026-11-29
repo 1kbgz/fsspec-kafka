@@ -116,6 +116,11 @@
       <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/fsspec_kafka/transaction/index.html">
+      <span class="fd-link-text">fsspec_kafka.transaction</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -125,13 +130,13 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/test_registry/index.html">
-      <span class="fd-link-text">test_registry</span>
+    <a class="fd-link" href="autoapi/test_describe/index.html">
+      <span class="fd-link-text">test_describe</span>
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/test_describe/index.html">
-      <span class="fd-link-text">test_describe</span>
+    <a class="fd-link" href="autoapi/test_registry/index.html">
+      <span class="fd-link-text">test_registry</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -140,8 +145,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_transactions/index.html">
+      <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_storage_options/index.html">
       <span class="fd-link-text">test_storage_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_transaction_options/index.html">
+      <span class="fd-link-text">test_transaction_options</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -175,6 +190,9 @@
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#overview">Overview</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#transactions">Transactions</a>
   </li>
 </ul>
 </div>
@@ -303,6 +321,7 @@
 </tr>
 </tbody>
 </table>
+<p><code class="docutils literal notranslate"><span class="pre">isolation.level</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">read_committed</span></code>: pending and aborted transactions are hidden. Set it to <code class="docutils literal notranslate"><span class="pre">read_uncommitted</span></code> to include them. Ordinary nontransactional messages remain visible.</p>
 <p>Messages are read with <code class="docutils literal notranslate"><span class="pre">topic</span></code>, <code class="docutils literal notranslate"><span class="pre">partition</span></code>, <code class="docutils literal notranslate"><span class="pre">offset</span></code>, <code class="docutils literal notranslate"><span class="pre">timestamp</span></code>, <code class="docutils literal notranslate"><span class="pre">key</span></code>, <code class="docutils literal notranslate"><span class="pre">headers</span></code>, and <code class="docutils literal notranslate"><span class="pre">value</span></code> columns. With <code class="docutils literal notranslate"><span class="pre">value_format=&quot;json&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code> is a struct of the <code class="docutils literal notranslate"><span class="pre">value_schema</span></code> fields, which are null for tombstones. <code class="docutils literal notranslate"><span class="pre">flatten_value=True</span></code> puts the fields beside the other columns instead, which CSV needs because it cannot hold structs:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">schema</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">schema</span><span class="p">([(</span><span class="s2">"id"</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">int64</span><span class="p">()),</span> <span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">pa</span><span class="o">.</span><span class="n">string</span><span class="p">())])</span>
 <span class="n">frame</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"kafka://orders.csv"</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">options</span><span class="p">,</span> <span class="s2">"value_format"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span> <span class="s2">"value_schema"</span><span class="p">:</span> <span class="n">schema</span><span class="p">,</span> <span class="s2">"flatten_value"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
@@ -353,6 +372,18 @@
 <span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">fs</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">registry</span><span class="p">.</span><span class="n">url_to_fs</span><span class="p">(</span><span class="s">"kafka://orders/0"</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">options</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 </pre></div>
 </div>
+</section>
+<section id="transactions">
+<h2>Transactions<a class="headerlink" href="#transactions" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">TransactionalProducer</span></code> publishes messages across topics and partitions in one broker transaction. A replacement with the same <code class="docutils literal notranslate"><span class="pre">transactional_id</span></code> fences the previous producer. Topics must already exist.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProducerMessage</span><span class="p">,</span> <span class="n">TransactionalProducer</span>
+
+<span class="k">with</span> <span class="n">TransactionalProducer</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">transactional_id</span><span class="o">=</span><span class="s2">"orders-writer"</span><span class="p">)</span> <span class="k">as</span> <span class="n">producer</span><span class="p">:</span>
+    <span class="n">producer</span><span class="o">.</span><span class="n">produce</span><span class="p">(</span><span class="s2">"orders"</span><span class="p">,</span> <span class="p">[</span><span class="n">ProducerMessage</span><span class="p">(</span><span class="sa">b</span><span class="s1">'{"id": 42}'</span><span class="p">,</span> <span class="n">partition</span><span class="o">=</span><span class="mi">0</span><span class="p">)])</span>
+    <span class="n">producer</span><span class="o">.</span><span class="n">produce</span><span class="p">(</span><span class="s2">"receipts"</span><span class="p">,</span> <span class="p">[</span><span class="n">ProducerMessage</span><span class="p">(</span><span class="sa">b</span><span class="s2">"batch-42"</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="sa">b</span><span class="s2">"orders"</span><span class="p">)])</span>
+</pre></div>
+</div>
+<p>Clean context exit commits; an exception aborts unfinished work. Delivery offsets from <code class="docutils literal notranslate"><span class="pre">produce</span></code> do not confirm publication. A timed-out commit can have an unknown outcome and must be resolved before replaying messages. See <a class="reference internal" href="docs/src/transactions.html"><span class="std std-doc">transaction states, errors, and limits</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
@@ -388,6 +419,9 @@
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#overview">Overview</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#transactions">Transactions</a>
   </li>
 </ul>
 

@@ -1,0 +1,112 @@
+fsspec_kafka.transaction
+========================
+
+.. py:module:: fsspec_kafka.transaction
+
+.. autoapi-nested-parse::
+
+   Explicit broker transactions with producer fencing.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_kafka.transaction.ProducerMessage
+   fsspec_kafka.transaction.ProducedOffset
+   fsspec_kafka.transaction.TransactionalProducer
+
+
+Module Contents
+---------------
+
+.. py:class:: ProducerMessage
+
+   .. py:attribute:: value
+      :type:  bytes | None
+
+
+   .. py:attribute:: key
+      :type:  bytes | None
+      :value: None
+
+
+
+   .. py:attribute:: partition
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: timestamp_ms
+      :type:  int | None
+      :value: None
+
+
+
+   .. py:attribute:: headers
+      :type:  tuple[tuple[str, bytes | None], ...]
+      :value: ()
+
+
+
+.. py:class:: ProducedOffset
+
+   .. py:attribute:: partition
+      :type:  int
+
+
+   .. py:attribute:: offset
+      :type:  int
+
+
+.. py:class:: TransactionalProducer(config: collections.abc.Mapping[str, str], *, transactional_id: str, timeout: float = 10.0, max_batch_bytes: int = 8 * 1024 * 1024, max_batch_messages: int = 10000)
+
+   One caller-named producer; constructing a replacement fences its predecessor.
+
+   Context entry begins a transaction. Clean exit commits and closes; exceptional
+   exit aborts and closes. An uncertain commit preserves the producer for explicit
+   commit retry. Delivery offsets do not mean publication has committed.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:attribute:: _max_batch_bytes
+      :value: 8388608
+
+
+
+   .. py:attribute:: _max_batch_messages
+      :value: 10000
+
+
+
+   .. py:property:: state
+      :type: str
+
+
+
+   .. py:method:: begin() -> None
+
+
+   .. py:method:: produce(topic: str, messages: collections.abc.Iterable[ProducerMessage]) -> list[ProducedOffset]
+
+
+   .. py:method:: commit() -> None
+
+
+   .. py:method:: abort() -> None
+
+
+   .. py:method:: close() -> None
+
+
+   .. py:method:: __enter__() -> Self
+
+
+   .. py:method:: __exit__(exc_type, exc, traceback) -> None
+
+

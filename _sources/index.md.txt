@@ -62,6 +62,8 @@ Storage options are librdkafka properties, except for these:
 | `timestamp_column`          | `None`          | Input column for timestamps when appending                              |
 | `headers_column`            | `None`          | Input column for headers, a map, when appending                         |
 
+`isolation.level` defaults to `read_committed`: pending and aborted transactions are hidden. Set it to `read_uncommitted` to include them. Ordinary nontransactional messages remain visible.
+
 Messages are read with `topic`, `partition`, `offset`, `timestamp`, `key`, `headers`, and `value` columns. With `value_format="json"`, `value` is a struct of the `value_schema` fields, which are null for tombstones. `flatten_value=True` puts the fields beside the other columns instead, which CSV needs because it cannot hold structs:
 
 ```python
@@ -130,6 +132,20 @@ fsspec_kafka::register(&mut registry);
 let options = [("bootstrap.servers".to_string(), "localhost:9092".to_string())].into();
 let (fs, path) = registry.url_to_fs("kafka://orders/0", &options)?;
 ```
+
+## Transactions
+
+`TransactionalProducer` publishes messages across topics and partitions in one broker transaction. A replacement with the same `transactional_id` fences the previous producer. Topics must already exist.
+
+```python
+from fsspec_kafka import ProducerMessage, TransactionalProducer
+
+with TransactionalProducer(options, transactional_id="orders-writer") as producer:
+    producer.produce("orders", [ProducerMessage(b'{"id": 42}', partition=0)])
+    producer.produce("receipts", [ProducerMessage(b"batch-42", key=b"orders")])
+```
+
+Clean context exit commits; an exception aborts unfinished work. Delivery offsets from `produce` do not confirm publication. A timed-out commit can have an unknown outcome and must be resolved before replaying messages. See [transaction states, errors, and limits](docs/src/transactions.md).
 
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).
