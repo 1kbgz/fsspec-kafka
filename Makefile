@@ -152,7 +152,7 @@ kafka-logs:  ## tail the fixture logs
 	$(COMPOSE) -f $(COMPOSE_FILE) logs -f
 
 test-integration:  ## run the env-gated integration tests against running fixtures
-	cd rust && KAFKA_TEST_BOOTSTRAP="$(KAFKA_TEST_BOOTSTRAP)" cargo test --test redpanda
+	cd rust && KAFKA_TEST_BOOTSTRAP="$(KAFKA_TEST_BOOTSTRAP)" cargo test --lib --test redpanda
 	KAFKA_TEST_BOOTSTRAP="$(KAFKA_TEST_BOOTSTRAP)" \
 	KAFKA_TEST_KERBEROS_BOOTSTRAP="$(KAFKA_TEST_KERBEROS_BOOTSTRAP)" \
 	KAFKA_TEST_SCHEMA_REGISTRY="$(KAFKA_TEST_SCHEMA_REGISTRY)" \

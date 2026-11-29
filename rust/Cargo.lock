@@ -807,7 +807,10 @@ dependencies = [
  "futures-executor",
  "parquet",
  "rdkafka",
+ "serde",
  "serde_json",
+ "sha2",
+ "uuid",
 ]
 
 [[package]]

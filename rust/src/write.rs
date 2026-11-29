@@ -213,7 +213,7 @@ fn headers_type(value: DataType) -> DataType {
     )
 }
 
-fn batch_messages(
+pub(crate) fn batch_messages(
     batch: &RecordBatch,
     value: &ValueFormat,
     columns: &MessageColumns,
