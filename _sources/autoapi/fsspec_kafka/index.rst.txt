@@ -13,6 +13,7 @@ Submodules
    /autoapi/fsspec_kafka/describe/index
    /autoapi/fsspec_kafka/filesystem/index
    /autoapi/fsspec_kafka/fsspec_kafka/index
+   /autoapi/fsspec_kafka/sink/index
    /autoapi/fsspec_kafka/transaction/index
 
 
@@ -27,6 +28,12 @@ Classes
    fsspec_kafka.KafkaRecordsFileSystem
    fsspec_kafka.KafkaStream
    fsspec_kafka.KafkaTimeFileSystem
+   fsspec_kafka.KafkaBatchReceipt
+   fsspec_kafka.KafkaPublicationReceipt
+   fsspec_kafka.KafkaRecoveryToken
+   fsspec_kafka.KafkaSinkOptions
+   fsspec_kafka.KafkaTableSink
+   fsspec_kafka.KafkaTableWriter
    fsspec_kafka.ProducedOffset
    fsspec_kafka.ProducerMessage
    fsspec_kafka.TransactionalProducer
@@ -600,6 +607,175 @@ Package Contents
 .. py:function:: linked_to_libfsspec() -> bool
 
 .. py:function:: list_topics(config: dict[str, str], timeout: float = 10.0) -> list[str]
+
+.. py:class:: KafkaBatchReceipt
+
+   .. py:attribute:: key
+      :type:  str
+
+
+   .. py:attribute:: start
+      :type:  int
+
+
+   .. py:attribute:: end
+      :type:  int
+
+
+   .. py:attribute:: sha256
+      :type:  str
+
+
+.. py:class:: KafkaPublicationReceipt
+
+   .. py:attribute:: recovery
+      :type:  KafkaRecoveryToken
+
+
+   .. py:attribute:: revision
+      :type:  int
+
+
+   .. py:attribute:: progress
+      :type:  int
+
+
+   .. py:attribute:: complete
+      :type:  bool
+
+
+.. py:class:: KafkaRecoveryToken
+
+   .. py:attribute:: topic
+      :type:  str
+
+
+   .. py:attribute:: metadata_topic
+      :type:  str
+
+
+   .. py:attribute:: table_id
+      :type:  str
+
+
+   .. py:attribute:: publication_id
+      :type:  str
+
+
+.. py:class:: KafkaSinkOptions
+
+   .. py:attribute:: timeout
+      :type:  float
+      :value: 10.0
+
+
+
+   .. py:attribute:: max_batch_bytes
+      :type:  int
+      :value: 8388608
+
+
+
+   .. py:attribute:: max_batch_messages
+      :type:  int
+      :value: 10000
+
+
+
+   .. py:attribute:: max_metadata_bytes
+      :type:  int
+      :value: 262144
+
+
+
+   .. py:attribute:: max_metadata_scan_bytes
+      :type:  int
+      :value: 67108864
+
+
+
+   .. py:method:: _limits() -> tuple[int, int, int, int]
+
+
+.. py:class:: KafkaTableSink(config: collections.abc.Mapping[str, str], topic: str, metadata_topic: str)
+
+   A DataSink for one data topic and its dedicated compacted metadata topic.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:method:: open_writer(schema: pyarrow.Schema, *, mode: Literal['create', 'append', 'replace'] = 'create', options: KafkaSinkOptions | None = None) -> KafkaTableWriter
+
+
+   .. py:method:: resolve(token: KafkaRecoveryToken, *, options: KafkaSinkOptions | None = None) -> KafkaPublicationReceipt
+
+
+.. py:class:: KafkaTableWriter(native, schema: pyarrow.Schema, options: KafkaSinkOptions)
+
+   A DataWriter with broker-atomic rows, positions, and durable retry receipts.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:attribute:: _schema
+
+
+   .. py:attribute:: _options
+
+
+   .. py:attribute:: _closed
+      :value: False
+
+
+
+   .. py:property:: schema
+      :type: pyarrow.Schema
+
+
+
+   .. py:property:: progress_unit
+      :type: str
+
+
+
+   .. py:property:: position
+      :type: int
+
+
+
+   .. py:property:: recovery_token
+      :type: KafkaRecoveryToken
+
+
+
+   .. py:method:: write_batch(batch: pyarrow.RecordBatch, *, expected_position: int, key: str) -> KafkaBatchReceipt
+
+
+   .. py:method:: flush() -> None
+
+
+   .. py:method:: commit() -> KafkaPublicationReceipt
+
+
+   .. py:method:: finish() -> KafkaPublicationReceipt
+
+
+   .. py:method:: abort() -> None
+
+
+   .. py:method:: close() -> None
+
+
+   .. py:method:: resolve(*, retry: bool = False) -> KafkaPublicationReceipt
+
+
+   .. py:method:: __enter__() -> Self
+
+
+   .. py:method:: __exit__(exc_type, exc_value, traceback) -> None
+
 
 .. py:class:: ProducedOffset
 

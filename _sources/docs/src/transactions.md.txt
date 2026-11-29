@@ -52,7 +52,7 @@ Input validation leaves an active transaction usable. A delivery failure may hav
 
 A retriable commit error returns `unknown_outcome` and leaves `commit_pending`. Only another `commit` on that same producer is allowed; it retries the existing transaction without sending messages again. An abort-required commit error leaves `abort_required`. Fencing returns `conflict` and invalidates the producer. Fencing does not prove whether an earlier commit succeeded.
 
-All native operation errors set `retry_safe=false`: replaying the message batch is not automatically safe. Recovery after losing the producer requires application-owned receipts or progress records, written in the same transaction as the data and read with committed isolation. This API does not provide durable idempotency keys, expected row positions, or a `DataSink` implementation.
+All native operation errors set `retry_safe=false`: replaying the message batch is not automatically safe. Recovery after losing the producer requires application-owned receipts or progress records, written in the same transaction as the data and read with committed isolation. For durable batch keys and expected row positions, use the [Kafka table sink](sink.md), which implements the shared `DataSink` contract on top of this producer.
 
 ## Filesystem reads
 

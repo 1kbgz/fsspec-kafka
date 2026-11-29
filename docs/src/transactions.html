@@ -91,6 +91,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink/index.html">
+      <span class="fd-link-text">test_sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
         <a class="fd-link" href="../../autoapi/fsspec_kafka/index.html">
@@ -113,6 +118,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/fsspec_kafka/fsspec_kafka/index.html">
       <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/sink/index.html">
+      <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -141,6 +151,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_filesystem/index.html">
       <span class="fd-link-text">test_filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink_options/index.html">
+      <span class="fd-link-text">test_sink_options</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -281,7 +296,7 @@
 <p>Rust returns <code class="docutils literal notranslate"><span class="pre">fsspec_rs::OperationError</span></code>. Python raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for invalid input, <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code> for missing topics, <code class="docutils literal notranslate"><span class="pre">PermissionError</span></code> for authorization failures, and <code class="docutils literal notranslate"><span class="pre">OSError</span></code> for other native failures. Native operation errors include <code class="docutils literal notranslate"><span class="pre">kind</span></code> and <code class="docutils literal notranslate"><span class="pre">retry_safe</span></code> attributes. Python argument conversion and local batch validation may raise ordinary Python exceptions without these attributes.</p>
 <p>Input validation leaves an active transaction usable. A delivery failure may have appended some messages and requires an abort before reuse. A retriable abort failure leaves <code class="docutils literal notranslate"><span class="pre">abort_pending</span></code>, allowing another <code class="docutils literal notranslate"><span class="pre">abort</span></code> attempt. Fatal failures leave <code class="docutils literal notranslate"><span class="pre">failed</span></code>.</p>
 <p>A retriable commit error returns <code class="docutils literal notranslate"><span class="pre">unknown_outcome</span></code> and leaves <code class="docutils literal notranslate"><span class="pre">commit_pending</span></code>. Only another <code class="docutils literal notranslate"><span class="pre">commit</span></code> on that same producer is allowed; it retries the existing transaction without sending messages again. An abort-required commit error leaves <code class="docutils literal notranslate"><span class="pre">abort_required</span></code>. Fencing returns <code class="docutils literal notranslate"><span class="pre">conflict</span></code> and invalidates the producer. Fencing does not prove whether an earlier commit succeeded.</p>
-<p>All native operation errors set <code class="docutils literal notranslate"><span class="pre">retry_safe=false</span></code>: replaying the message batch is not automatically safe. Recovery after losing the producer requires application-owned receipts or progress records, written in the same transaction as the data and read with committed isolation. This API does not provide durable idempotency keys, expected row positions, or a <code class="docutils literal notranslate"><span class="pre">DataSink</span></code> implementation.</p>
+<p>All native operation errors set <code class="docutils literal notranslate"><span class="pre">retry_safe=false</span></code>: replaying the message batch is not automatically safe. Recovery after losing the producer requires application-owned receipts or progress records, written in the same transaction as the data and read with committed isolation. For durable batch keys and expected row positions, use the <a class="reference internal" href="sink.html"><span class="std std-doc">Kafka table sink</span></a>, which implements the shared <code class="docutils literal notranslate"><span class="pre">DataSink</span></code> contract on top of this producer.</p>
 </section>
 <section id="filesystem-reads">
 <h2>Filesystem reads<a class="headerlink" href="#filesystem-reads" title="Link to this heading">¶</a></h2>

@@ -1,0 +1,209 @@
+fsspec_kafka.sink
+=================
+
+.. py:module:: fsspec_kafka.sink
+
+.. autoapi-nested-parse::
+
+   Positioned JSON row writes to dedicated Kafka topics.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_kafka.sink.KafkaSinkOptions
+   fsspec_kafka.sink.KafkaRecoveryToken
+   fsspec_kafka.sink.KafkaBatchReceipt
+   fsspec_kafka.sink.KafkaPublicationReceipt
+   fsspec_kafka.sink.KafkaTableSink
+   fsspec_kafka.sink.KafkaTableWriter
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka.sink._publication
+   fsspec_kafka.sink._ipc
+
+
+Module Contents
+---------------
+
+.. py:class:: KafkaSinkOptions
+
+   .. py:attribute:: timeout
+      :type:  float
+      :value: 10.0
+
+
+
+   .. py:attribute:: max_batch_bytes
+      :type:  int
+      :value: 8388608
+
+
+
+   .. py:attribute:: max_batch_messages
+      :type:  int
+      :value: 10000
+
+
+
+   .. py:attribute:: max_metadata_bytes
+      :type:  int
+      :value: 262144
+
+
+
+   .. py:attribute:: max_metadata_scan_bytes
+      :type:  int
+      :value: 67108864
+
+
+
+   .. py:method:: _limits() -> tuple[int, int, int, int]
+
+
+.. py:class:: KafkaRecoveryToken
+
+   .. py:attribute:: topic
+      :type:  str
+
+
+   .. py:attribute:: metadata_topic
+      :type:  str
+
+
+   .. py:attribute:: table_id
+      :type:  str
+
+
+   .. py:attribute:: publication_id
+      :type:  str
+
+
+.. py:class:: KafkaBatchReceipt
+
+   .. py:attribute:: key
+      :type:  str
+
+
+   .. py:attribute:: start
+      :type:  int
+
+
+   .. py:attribute:: end
+      :type:  int
+
+
+   .. py:attribute:: sha256
+      :type:  str
+
+
+.. py:class:: KafkaPublicationReceipt
+
+   .. py:attribute:: recovery
+      :type:  KafkaRecoveryToken
+
+
+   .. py:attribute:: revision
+      :type:  int
+
+
+   .. py:attribute:: progress
+      :type:  int
+
+
+   .. py:attribute:: complete
+      :type:  bool
+
+
+.. py:function:: _publication(value: str) -> KafkaPublicationReceipt
+
+.. py:function:: _ipc(schema: pyarrow.Schema, batch: pyarrow.RecordBatch | None = None) -> bytes
+
+.. py:class:: KafkaTableSink(config: collections.abc.Mapping[str, str], topic: str, metadata_topic: str)
+
+   A DataSink for one data topic and its dedicated compacted metadata topic.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:method:: open_writer(schema: pyarrow.Schema, *, mode: Literal['create', 'append', 'replace'] = 'create', options: KafkaSinkOptions | None = None) -> KafkaTableWriter
+
+
+   .. py:method:: resolve(token: KafkaRecoveryToken, *, options: KafkaSinkOptions | None = None) -> KafkaPublicationReceipt
+
+
+.. py:class:: KafkaTableWriter(native, schema: pyarrow.Schema, options: KafkaSinkOptions)
+
+   A DataWriter with broker-atomic rows, positions, and durable retry receipts.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:attribute:: _schema
+
+
+   .. py:attribute:: _options
+
+
+   .. py:attribute:: _closed
+      :value: False
+
+
+
+   .. py:property:: schema
+      :type: pyarrow.Schema
+
+
+
+   .. py:property:: progress_unit
+      :type: str
+
+
+
+   .. py:property:: position
+      :type: int
+
+
+
+   .. py:property:: recovery_token
+      :type: KafkaRecoveryToken
+
+
+
+   .. py:method:: write_batch(batch: pyarrow.RecordBatch, *, expected_position: int, key: str) -> KafkaBatchReceipt
+
+
+   .. py:method:: flush() -> None
+
+
+   .. py:method:: commit() -> KafkaPublicationReceipt
+
+
+   .. py:method:: finish() -> KafkaPublicationReceipt
+
+
+   .. py:method:: abort() -> None
+
+
+   .. py:method:: close() -> None
+
+
+   .. py:method:: resolve(*, retry: bool = False) -> KafkaPublicationReceipt
+
+
+   .. py:method:: __enter__() -> Self
+
+
+   .. py:method:: __exit__(exc_type, exc_value, traceback) -> None
+
+

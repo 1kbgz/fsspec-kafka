@@ -1,0 +1,28 @@
+test_sink_options
+=================
+
+.. py:module:: test_sink_options
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_sink_options.test_invalid_sink_topics_fail_without_connecting
+   test_sink_options.test_sink_rejects_custom_transactional_identity
+   test_sink_options.test_invalid_sink_limits_fail_without_connecting
+   test_sink_options.test_context_preserves_unknown_commit_for_explicit_recovery
+
+
+Module Contents
+---------------
+
+.. py:function:: test_invalid_sink_topics_fail_without_connecting(data, metadata)
+
+.. py:function:: test_sink_rejects_custom_transactional_identity()
+
+.. py:function:: test_invalid_sink_limits_fail_without_connecting(options)
+
+.. py:function:: test_context_preserves_unknown_commit_for_explicit_recovery()
+

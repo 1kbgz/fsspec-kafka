@@ -13,6 +13,8 @@ Classes
    fsspec_kafka.fsspec_kafka.RustKafkaStream
    fsspec_kafka.fsspec_kafka.RustKafkaFs
    fsspec_kafka.fsspec_kafka.RustTransactionalProducer
+   fsspec_kafka.fsspec_kafka.RustKafkaSink
+   fsspec_kafka.fsspec_kafka.RustKafkaWriter
 
 
 Functions
@@ -138,5 +140,48 @@ Module Contents
 
 
    .. py:method:: close() -> None
+
+
+.. py:class:: RustKafkaSink(config: dict[str, str], topic: str, metadata_topic: str)
+
+   .. py:method:: open_writer(schema: bytes, mode: str, timeout: float, limits: tuple[int, int, int, int]) -> RustKafkaWriter
+
+
+   .. py:method:: resolve(token: str, timeout: float, limits: tuple[int, int, int, int]) -> str
+
+
+.. py:class:: RustKafkaWriter
+
+   .. py:property:: closed
+      :type: bool
+
+
+
+   .. py:property:: position
+      :type: int
+
+
+
+   .. py:property:: recovery_token
+      :type: str
+
+
+
+   .. py:method:: write_batch(data: bytes, expected_position: int, key: str) -> str
+
+
+   .. py:method:: flush() -> None
+
+
+   .. py:method:: commit() -> str
+
+
+   .. py:method:: finish() -> str
+
+
+   .. py:method:: abort() -> None
+
+
+   .. py:method:: resolve(retry: bool) -> str
 
 

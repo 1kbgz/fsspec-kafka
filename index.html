@@ -92,6 +92,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_sink/index.html">
+      <span class="fd-link-text">test_sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
         <a class="fd-link" href="autoapi/fsspec_kafka/index.html">
@@ -114,6 +119,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/fsspec_kafka/fsspec_kafka/index.html">
       <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/fsspec_kafka/sink/index.html">
+      <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -142,6 +152,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_filesystem/index.html">
       <span class="fd-link-text">test_filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_sink_options/index.html">
+      <span class="fd-link-text">test_sink_options</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -193,6 +208,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#transactions">Transactions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#positioned-table-writes">Positioned table writes</a>
   </li>
 </ul>
 </div>
@@ -384,6 +402,11 @@
 </pre></div>
 </div>
 <p>Clean context exit commits; an exception aborts unfinished work. Delivery offsets from <code class="docutils literal notranslate"><span class="pre">produce</span></code> do not confirm publication. A timed-out commit can have an unknown outcome and must be resolved before replaying messages. See <a class="reference internal" href="docs/src/transactions.html"><span class="std std-doc">transaction states, errors, and limits</span></a>.</p>
+</section>
+<section id="positioned-table-writes">
+<h2>Positioned table writes<a class="headerlink" href="#positioned-table-writes" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">KafkaTableSink</span></code> writes Arrow rows as JSON messages and commits their expected positions and retry receipts in the same transaction. Reopening a writer preserves retry keys, so resubmitting a committed batch does not append its rows again. <code class="docutils literal notranslate"><span class="pre">commit</span></code> keeps the table open; <code class="docutils literal notranslate"><span class="pre">finish</span></code> marks it complete.</p>
+<p>The first implementation uses dedicated single-partition data and compacted metadata topics, both with time and size deletion disabled. See <a class="reference internal" href="docs/src/sink.html"><span class="std std-doc">Kafka table sink configuration, recovery, and limits</span></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
@@ -422,6 +445,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#transactions">Transactions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#positioned-table-writes">Positioned table writes</a>
   </li>
 </ul>
 

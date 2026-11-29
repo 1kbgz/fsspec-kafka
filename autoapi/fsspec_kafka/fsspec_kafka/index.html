@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="fsspec_kafka.transaction" href="../transaction/index.html" />
+    <link rel="next" title="fsspec_kafka.sink" href="../sink/index.html" />
     <link rel="prev" title="fsspec_kafka.filesystem" href="../filesystem/index.html" />
     <script>
       (function () {
@@ -93,6 +93,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_sink/index.html">
+      <span class="fd-link-text">test_sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder" open>
       <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
         <a class="fd-link" href="../index.html">
@@ -115,6 +120,11 @@
   <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../sink/index.html">
+      <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -143,6 +153,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_filesystem/index.html">
       <span class="fd-link-text">test_filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_sink_options/index.html">
+      <span class="fd-link-text">test_sink_options</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -309,6 +324,45 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close">RustTransactionalProducer.close()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink">RustKafkaSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.open_writer">RustKafkaSink.open_writer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.resolve">RustKafkaSink.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter">RustKafkaWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.closed">RustKafkaWriter.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.position">RustKafkaWriter.position</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.recovery_token">RustKafkaWriter.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.write_batch">RustKafkaWriter.write_batch()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.flush">RustKafkaWriter.flush()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.commit">RustKafkaWriter.commit()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.finish">RustKafkaWriter.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.abort">RustKafkaWriter.abort()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.resolve">RustKafkaWriter.resolve()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -345,6 +399,12 @@
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer" title="fsspec_kafka.fsspec_kafka.RustTransactionalProducer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustTransactionalProducer</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustKafkaSink" title="fsspec_kafka.fsspec_kafka.RustKafkaSink"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustKafkaSink</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter" title="fsspec_kafka.fsspec_kafka.RustKafkaWriter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustKafkaWriter</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -556,6 +616,71 @@
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaSink">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">RustKafkaSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata_topic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaSink" title="Link to this definition">¶</a></dt>
+<dd><dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaSink.open_writer">
+<span class="sig-name descname"><span class="pre">open_writer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter" title="fsspec_kafka.fsspec_kafka.RustKafkaWriter"><span class="pre">RustKafkaWriter</span></a></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.open_writer" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaSink.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.resolve" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">RustKafkaWriter</span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter" title="Link to this definition">¶</a></dt>
+<dd><dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.closed">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">closed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.closed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.position">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">position</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.position" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.recovery_token">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">recovery_token</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.recovery_token" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.write_batch">
+<span class="sig-name descname"><span class="pre">write_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expected_position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.write_batch" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.flush">
+<span class="sig-name descname"><span class="pre">flush</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.flush" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.commit">
+<span class="sig-name descname"><span class="pre">commit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.commit" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.finish">
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.finish" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.abort">
+<span class="sig-name descname"><span class="pre">abort</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.abort" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaWriter.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.resolve" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
@@ -569,10 +694,10 @@
       <span class="fd-pagination-title">fsspec_kafka.filesystem</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../transaction/index.html" title="Next: fsspec_kafka.transaction">
+  <a class="fd-pagination-card fd-pagination-next" href="../sink/index.html" title="Next: fsspec_kafka.sink">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">fsspec_kafka.transaction</span>
+      <span class="fd-pagination-title">fsspec_kafka.sink</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -711,6 +836,45 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.RustTransactionalProducer.close">RustTransactionalProducer.close()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink">RustKafkaSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.open_writer">RustKafkaSink.open_writer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaSink.resolve">RustKafkaSink.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter">RustKafkaWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.closed">RustKafkaWriter.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.position">RustKafkaWriter.position</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.recovery_token">RustKafkaWriter.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.write_batch">RustKafkaWriter.write_batch()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.flush">RustKafkaWriter.flush()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.commit">RustKafkaWriter.commit()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.finish">RustKafkaWriter.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.abort">RustKafkaWriter.abort()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaWriter.resolve">RustKafkaWriter.resolve()</a>
   </li>
 </ul>
 

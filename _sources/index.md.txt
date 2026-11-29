@@ -147,5 +147,11 @@ with TransactionalProducer(options, transactional_id="orders-writer") as produce
 
 Clean context exit commits; an exception aborts unfinished work. Delivery offsets from `produce` do not confirm publication. A timed-out commit can have an unknown outcome and must be resolved before replaying messages. See [transaction states, errors, and limits](docs/src/transactions.md).
 
+## Positioned table writes
+
+`KafkaTableSink` writes Arrow rows as JSON messages and commits their expected positions and retry receipts in the same transaction. Reopening a writer preserves retry keys, so resubmitting a committed batch does not append its rows again. `commit` keeps the table open; `finish` marks it complete.
+
+The first implementation uses dedicated single-partition data and compacted metadata topics, both with time and size deletion disabled. See [Kafka table sink configuration, recovery, and limits](docs/src/sink.md).
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

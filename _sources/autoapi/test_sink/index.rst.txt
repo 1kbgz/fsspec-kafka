@@ -1,0 +1,68 @@
+test_sink
+=========
+
+.. py:module:: test_sink
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_sink.BOOTSTRAP
+   test_sink.pytestmark
+   test_sink.BATCH
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_sink.destination
+   test_sink.rows
+   test_sink.visible
+   test_sink.test_sink_publication_retry_reopen_and_completion
+   test_sink.test_positions_conflicting_retries_and_validation_leave_writer_usable
+   test_sink.test_abort_drop_and_context_exit_never_complete
+   test_sink.test_replacement_fences_previous_writer
+   test_sink.test_process_exit_and_durable_retry
+   test_sink.test_limits_schema_modes_and_recovery_identity
+   test_sink.test_requires_dedicated_topics_without_expiration
+   test_sink.test_scalar_values_reject_nonfinite_floats_and_preserve_nulls
+   test_sink.test_unmanaged_messages_and_metadata_corruption_are_rejected
+
+
+Module Contents
+---------------
+
+.. py:data:: BOOTSTRAP
+
+.. py:data:: pytestmark
+
+.. py:data:: BATCH
+
+.. py:function:: destination()
+
+.. py:function:: rows(fs, topic)
+
+.. py:function:: visible(fs, topic, count)
+
+.. py:function:: test_sink_publication_retry_reopen_and_completion(destination)
+
+.. py:function:: test_positions_conflicting_retries_and_validation_leave_writer_usable(destination)
+
+.. py:function:: test_abort_drop_and_context_exit_never_complete(destination)
+
+.. py:function:: test_replacement_fences_previous_writer(destination)
+
+.. py:function:: test_process_exit_and_durable_retry(destination, publish)
+
+.. py:function:: test_limits_schema_modes_and_recovery_identity(destination)
+
+.. py:function:: test_requires_dedicated_topics_without_expiration(destination)
+
+.. py:function:: test_scalar_values_reject_nonfinite_floats_and_preserve_nulls(destination)
+
+.. py:function:: test_unmanaged_messages_and_metadata_corruption_are_rejected(destination)
+
