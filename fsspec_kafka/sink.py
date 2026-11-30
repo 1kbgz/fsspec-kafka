@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 import pyarrow as pa
 
@@ -69,8 +69,14 @@ class KafkaTableSink:
         self._native = RustKafkaSink(dict(config), topic, metadata_topic)
 
     def open_writer(
-        self, schema: pa.Schema, *, mode: Literal["create", "append", "replace"] = "create", options: KafkaSinkOptions | None = None
+        self,
+        schema: pa.Schema,
+        *,
+        mode: Literal["create", "append", "replace"] = "create",
+        options: KafkaSinkOptions | Mapping[str, Any] | None = None,
     ) -> KafkaTableWriter:
+        if isinstance(options, Mapping):
+            options = KafkaSinkOptions(**options)
         options = options or KafkaSinkOptions()
         native = self._native.open_writer(_ipc(schema), mode, options.timeout, options._limits())
         return KafkaTableWriter(native, schema, options)

@@ -60,6 +60,17 @@ develop = [
     "wheel",
 ]
 
+[project.entry-points."fsspec_data.sources"]
+"kafka" = "fsspec_kafka.data_registry:open_kafka_source"
+"kafka+offset" = "fsspec_kafka.data_registry:open_kafka_source"
+"kafka+time" = "fsspec_kafka.data_registry:open_kafka_source"
+"kafka+records" = "fsspec_kafka.data_registry:open_kafka_source"
+"kafka+history" = "fsspec_kafka.data_registry:open_kafka_source"
+
+[project.entry-points."fsspec_data.sinks"]
+"kafka" = "fsspec_kafka.data_registry:open_kafka_sink"
+"kafka+offset" = "fsspec_kafka.data_registry:open_kafka_sink"
+
 [project.entry-points."fsspec.specs"]
 kafka = "fsspec_kafka.filesystem:KafkaFileSystem"
 "kafka+offset" = "fsspec_kafka.filesystem:KafkaFileSystem"
