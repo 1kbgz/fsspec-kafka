@@ -195,7 +195,7 @@ def test_limits_schema_modes_and_recovery_identity(destination):
         sink.open_writer(BATCH.schema, options=KafkaSinkOptions(max_metadata_bytes=1))
     with pytest.raises(NotImplementedError):
         sink.open_writer(pa.schema([("nested", pa.list_(pa.int64()))]))
-    with sink.open_writer(BATCH.schema, options=KafkaSinkOptions(max_batch_bytes=4096, max_batch_messages=2)) as writer:
+    with sink.open_writer(BATCH.schema, options={"max_batch_bytes": 4096, "max_batch_messages": 2}) as writer:
         with pytest.raises(ValueError):
             writer.write_batch(pa.record_batch({"id": [1], "name": ["x" * 4096]}), expected_position=0, key="large")
         with pytest.raises(ValueError):
