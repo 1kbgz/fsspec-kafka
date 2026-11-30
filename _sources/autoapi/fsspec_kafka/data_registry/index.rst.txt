@@ -1,0 +1,27 @@
+fsspec_kafka.data_registry
+==========================
+
+.. py:module:: fsspec_kafka.data_registry
+
+.. autoapi-nested-parse::
+
+   Data-source and positioned table-sink entry points for Kafka URLs.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka.data_registry.open_kafka_source
+   fsspec_kafka.data_registry.open_kafka_sink
+
+
+Module Contents
+---------------
+
+.. py:function:: open_kafka_source(url, options)
+
+.. py:function:: open_kafka_sink(url, options)
+

@@ -135,7 +135,7 @@ Module Contents
    .. py:attribute:: _native
 
 
-   .. py:method:: open_writer(schema: pyarrow.Schema, *, mode: Literal['create', 'append', 'replace'] = 'create', options: KafkaSinkOptions | None = None) -> KafkaTableWriter
+   .. py:method:: open_writer(schema: pyarrow.Schema, *, mode: Literal['create', 'append', 'replace'] = 'create', options: KafkaSinkOptions | collections.abc.Mapping[str, Any] | None = None) -> KafkaTableWriter
 
 
    .. py:method:: resolve(token: KafkaRecoveryToken, *, options: KafkaSinkOptions | None = None) -> KafkaPublicationReceipt

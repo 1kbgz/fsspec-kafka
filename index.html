@@ -107,6 +107,11 @@
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/fsspec_kafka/data_registry/index.html">
+      <span class="fd-link-text">fsspec_kafka.data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/fsspec_kafka/describe/index.html">
       <span class="fd-link-text">fsspec_kafka.describe</span>
     </a>
@@ -165,6 +170,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_data_registry/index.html">
+      <span class="fd-link-text">test_data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_storage_options/index.html">
       <span class="fd-link-text">test_storage_options</span>
     </a>
@@ -211,6 +221,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#positioned-table-writes">Positioned table writes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#data-source-and-sink-urls">Data-source and sink URLs</a>
   </li>
 </ul>
 </div>
@@ -407,6 +420,26 @@
 <h2>Positioned table writes<a class="headerlink" href="#positioned-table-writes" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">KafkaTableSink</span></code> writes Arrow rows as JSON messages and commits their expected positions and retry receipts in the same transaction. Reopening a writer preserves retry keys, so resubmitting a committed batch does not append its rows again. <code class="docutils literal notranslate"><span class="pre">commit</span></code> keeps the table open; <code class="docutils literal notranslate"><span class="pre">finish</span></code> marks it complete.</p>
 <p>The first implementation uses dedicated single-partition data and compacted metadata topics, both with time and size deletion disabled. See <a class="reference internal" href="docs/src/sink.html"><span class="std std-doc">Kafka table sink configuration, recovery, and limits</span></a>.</p>
+</section>
+<section id="data-source-and-sink-urls">
+<h2>Data-source and sink URLs<a class="headerlink" href="#data-source-and-sink-urls" title="Link to this heading">¶</a></h2>
+<p>With fsspec-data’s source/sink registry installed, source entry points cover each
+Kafka filesystem view. Sink entry points support <code class="docutils literal notranslate"><span class="pre">kafka</span></code> and <code class="docutils literal notranslate"><span class="pre">kafka+offset</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_source</span><span class="p">,</span> <span class="n">open_sink</span>
+
+<span class="n">source</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span>
+    <span class="s2">"kafka://orders/0"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"rp:9092"</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">sink</span> <span class="o">=</span> <span class="n">open_sink</span><span class="p">(</span>
+    <span class="s2">"kafka://orders"</span><span class="p">,</span>
+    <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"rp:9092"</span><span class="p">,</span> <span class="s2">"metadata_topic"</span><span class="p">:</span> <span class="s2">"orders-state"</span><span class="p">},</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Sink URLs identify a logical topic, without a partition, window, or encoding suffix.
+The metadata topic is required explicitly. Existing sink requirements for dedicated
+data/metadata topics, transactions, and completion still apply. Writer options accept
+<code class="docutils literal notranslate"><span class="pre">KafkaSinkOptions</span></code> or a mapping with the same fields.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
@@ -448,6 +481,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#positioned-table-writes">Positioned table writes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#data-source-and-sink-urls">Data-source and sink URLs</a>
   </li>
 </ul>
 

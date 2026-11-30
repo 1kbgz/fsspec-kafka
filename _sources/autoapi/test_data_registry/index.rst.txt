@@ -1,0 +1,31 @@
+test_data_registry
+==================
+
+.. py:module:: test_data_registry
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_data_registry.test_source_preserves_path_and_connection_options
+   test_data_registry.test_source_rejects_non_kafka_urls
+   test_data_registry.test_sink_options_preserve_credentials_and_explicit_metadata
+   test_data_registry.test_sink_rejects_partition_windows_and_renderings
+   test_data_registry.test_metadata_topic_is_not_guessed
+
+
+Module Contents
+---------------
+
+.. py:function:: test_source_preserves_path_and_connection_options(monkeypatch, protocol)
+
+.. py:function:: test_source_rejects_non_kafka_urls(url)
+
+.. py:function:: test_sink_options_preserve_credentials_and_explicit_metadata(monkeypatch)
+
+.. py:function:: test_sink_rejects_partition_windows_and_renderings(url)
+
+.. py:function:: test_metadata_topic_is_not_guessed()
+
