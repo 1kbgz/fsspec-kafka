@@ -142,5 +142,27 @@ Clean context exit commits; an exception aborts unfinished work. Delivery offset
 
 The first implementation uses dedicated single-partition data and compacted metadata topics, both with time and size deletion disabled. See [Kafka table sink configuration, recovery, and limits](docs/src/sink.md).
 
+## Data-source and sink URLs
+
+With fsspec-data's source/sink registry installed, source entry points cover each
+Kafka filesystem view. Sink entry points support `kafka` and `kafka+offset`:
+
+```python
+from fsspec_data import open_source, open_sink
+
+source, path = open_source(
+    "kafka://orders/0", options={"bootstrap.servers": "rp:9092"}
+)
+sink = open_sink(
+    "kafka://orders",
+    options={"bootstrap.servers": "rp:9092", "metadata_topic": "orders-state"},
+)
+```
+
+Sink URLs identify a logical topic, without a partition, window, or encoding suffix.
+The metadata topic is required explicitly. Existing sink requirements for dedicated
+data/metadata topics, transactions, and completion still apply. Writer options accept
+`KafkaSinkOptions` or a mapping with the same fields.
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).
