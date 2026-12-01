@@ -626,14 +626,22 @@ impl<B: KafkaBackend> KafkaFs<B> {
             }
             path => return Err(FsError::IsADirectory(path.to_path())),
         };
+        let codec = fsspec_data::DEFAULT_REGISTRY
+            .get(&format)
+            .map_err(|e| FsError::InvalidArgument(e.to_string()))?;
+        let schema_format = if codec.descriptor().media_type == "text/csv" {
+            DataFormat::Csv
+        } else {
+            format.clone()
+        };
         let batches = MessageBatches::new(
             &topic,
             messages,
-            format.clone(),
+            schema_format,
             self.options.value_format.clone(),
             self.options.batch_size,
         );
-        Ok(Box::new(EncodedFile::new(batches, format, info)?))
+        Ok(Box::new(EncodedFile::with_codec(batches, codec, info)?))
     }
 
     /// The latest message of each key with a value, in offset order within each partition.
@@ -1298,6 +1306,79 @@ mod tests {
 
     fn names(entries: Vec<FileInfo>) -> Vec<String> {
         entries.into_iter().map(|e| e.name).collect()
+    }
+
+    struct RegistryCodec;
+    impl fsspec_data::Codec for RegistryCodec {
+        fn format(&self) -> DataFormat {
+            DataFormat::Named("kafka-test-codec".into())
+        }
+        fn capabilities(&self) -> fsspec_data::CodecCapabilities {
+            fsspec_data::ArrowIpcCodec.capabilities()
+        }
+        fn descriptor(&self) -> fsspec_data::CodecDescriptor {
+            let mut descriptor =
+                fsspec_data::CodecDescriptor::for_codec(self.format(), self.capabilities());
+            descriptor.suffixes.push("kafka-test.arrow".into());
+            descriptor
+        }
+        fn start_owned_writer(
+            &self,
+            schema: arrow::datatypes::SchemaRef,
+            output: Box<dyn std::io::Write + Send>,
+        ) -> fsspec_data::Result<Box<dyn fsspec_data::CodecWriter>> {
+            fsspec_data::ArrowIpcCodec.start_owned_writer(schema, output)
+        }
+        fn decode_stream(
+            &self,
+            data: Vec<u8>,
+            schema: Option<arrow::datatypes::SchemaRef>,
+            options: fsspec_data::StreamOptions,
+            cancellation: fsspec_data::CancellationToken,
+        ) -> fsspec_data::Result<fsspec_data::DecodedStream> {
+            fsspec_data::ArrowIpcCodec.decode_stream(data, schema, options, cancellation)
+        }
+    }
+    #[test]
+    fn registered_codec_reads_and_writes_topic_partition_and_compound_suffixes() {
+        use fsspec_data::Codec;
+        fsspec_data::DEFAULT_REGISTRY
+            .register(RegistryCodec, false)
+            .unwrap();
+        let fs = fs();
+        for path in [
+            "orders.kafka-test.arrow",
+            "orders/0.kafka-test.arrow",
+            "orders/0/0-9.kafka-test.arrow",
+        ] {
+            let bytes = fs.cat_file(path, None, None).unwrap();
+            let decoded = RegistryCodec.decode(&bytes, None).unwrap();
+            assert!(!decoded.batches.is_empty());
+        }
+        let batch = arrow::array::RecordBatch::try_from_iter([(
+            "value",
+            Arc::new(arrow::array::BinaryArray::from(vec![b"hello".as_slice()])) as _,
+        )])
+        .unwrap();
+        let bytes = fsspec_data::ArrowIpcCodec
+            .encode(batch.schema(), &[batch])
+            .unwrap();
+        let mut writer = fs
+            .open("orders/0.kafka-test.arrow", OpenMode::Append, None)
+            .unwrap();
+        std::io::Write::write_all(&mut writer, &bytes).unwrap();
+        writer.commit().unwrap();
+        assert_eq!(
+            fs.backend
+                .produced
+                .lock()
+                .unwrap()
+                .last()
+                .unwrap()
+                .value
+                .as_deref(),
+            Some(b"hello".as_slice())
+        );
     }
 
     #[test]

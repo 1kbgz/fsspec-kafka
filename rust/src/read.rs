@@ -88,7 +88,17 @@ pub fn message_schema(format: DataFormat, value: &ValueFormat) -> SchemaRef {
         Field::new("offset", DataType::Int64, false),
         Field::new(
             "timestamp",
-            DataType::Timestamp(TimeUnit::Millisecond, Some("UTC".into())),
+            DataType::Timestamp(
+                TimeUnit::Millisecond,
+                Some(
+                    if format == DataFormat::Csv {
+                        "+00:00"
+                    } else {
+                        "UTC"
+                    }
+                    .into(),
+                ),
+            ),
             true,
         ),
         Field::new("key", DataType::Binary, true),
@@ -171,7 +181,14 @@ pub(crate) fn message_batch(
     let mut topic = StringBuilder::new();
     let mut partition = Int32Builder::new();
     let mut offset = Int64Builder::new();
-    let mut timestamp = TimestampMillisecondBuilder::new().with_timezone("UTC");
+    // CSV uses an offset timezone so shared encoders need no timezone database.
+    let mut timestamp = TimestampMillisecondBuilder::new().with_data_type(
+        schema
+            .field_with_name("timestamp")
+            .map_err(arrow_error)?
+            .data_type()
+            .clone(),
+    );
     let mut key = BinaryBuilder::new();
     let mut headers = headers_builder();
     for message in messages {
@@ -387,10 +404,19 @@ pub struct EncodedFile {
 
 impl EncodedFile {
     pub fn new(batches: MessageBatches, format: DataFormat, info: FileInfo) -> FsResult<Self> {
-        let sink = SharedBuffer::default();
-        let writer = DEFAULT_REGISTRY
+        let codec = DEFAULT_REGISTRY
             .get(format)
-            .and_then(|codec| codec.start_owned_writer(batches.schema(), Box::new(sink.clone())))
+            .map_err(|e| FsError::Other(e.to_string()))?;
+        Self::with_codec(batches, codec, info)
+    }
+    pub(crate) fn with_codec(
+        batches: MessageBatches,
+        codec: Arc<dyn fsspec_data::Codec>,
+        info: FileInfo,
+    ) -> FsResult<Self> {
+        let sink = SharedBuffer::default();
+        let writer = codec
+            .start_owned_writer(batches.schema(), Box::new(sink.clone()))
             .map_err(|error| FsError::Other(error.to_string()))?;
         let mut file = Self {
             batches,
@@ -541,6 +567,28 @@ mod tests {
             .collect::<Vec<_>>();
         let schema = message_schema(DataFormat::Arrow, value);
         message_batch("orders", &schema, value, &messages)
+    }
+
+    #[test]
+    fn csv_timestamps_use_an_offset_timezone() {
+        let mut row = message(0, Some("value"));
+        row.timestamp_ms = Some(1000);
+        for (format, timezone) in [(DataFormat::Csv, "+00:00"), (DataFormat::Arrow, "UTC")] {
+            let schema = message_schema(format, &ValueFormat::Binary);
+            let batch =
+                message_batch("orders", &schema, &ValueFormat::Binary, &[row.clone()]).unwrap();
+            let timestamp = batch.column_by_name("timestamp").unwrap();
+            assert_eq!(
+                timestamp.data_type(),
+                &DataType::Timestamp(TimeUnit::Millisecond, Some(timezone.into()))
+            );
+            assert_eq!(
+                timestamp
+                    .as_primitive::<arrow::datatypes::TimestampMillisecondType>()
+                    .value(0),
+                1000
+            );
+        }
     }
 
     #[test]
