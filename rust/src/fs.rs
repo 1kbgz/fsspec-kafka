@@ -81,11 +81,10 @@ impl<B: KafkaBackend> KafkaFs<B> {
         }
         if let Some((schema, true)) = options.value_format.decoded() {
             let envelope = message_schema(DataFormat::Arrow, &ValueFormat::Binary);
-            if let Some(field) = schema
-                .fields()
-                .iter()
-                .find(|field| envelope.column_with_name(field.name()).is_some())
-            {
+            if let Some(field) = schema.fields().iter().find(|field| {
+                envelope.column_with_name(field.name()).is_some()
+                    || (options.value_format.batched() && field.name() == "value_row")
+            }) {
                 return Err(FsError::InvalidArgument(format!(
                     "flattened value field {} conflicts with a message column",
                     field.name()

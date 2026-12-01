@@ -16,8 +16,10 @@ use crate::{KafkaFs, KafkaFsOptions, KafkaView, RdKafkaBackend, TimeLevel};
 /// `window_size`, `list_format`, `batch_size`, `allow_admin`, `partitions`, `replication`,
 /// `key_column`, `partition_column`, `timestamp_column`, and `headers_column` set
 /// [`KafkaFsOptions`]. Keys starting with `topic_config.` set the
-/// configuration of created topics. `value_format` accepts only `binary`, since decoded
-/// values need a schema; construct [`KafkaFs`] directly for those. Every other key is a
+/// configuration of created topics. `value_format` selects a registered codec;
+/// `value_schema` accepts Arrow schema JSON and `value_options` a JSON object.
+/// `avro_schema`, `avro_writers` and `value_schema_id` configure Avro/Confluent values.
+/// Every other key is a
 /// librdkafka property, such as `bootstrap.servers`.
 pub struct KafkaFsFactory(pub KafkaView);
 
@@ -29,6 +31,9 @@ impl FilesystemFactory for KafkaFsFactory {
             view: self.0,
             ..KafkaFsOptions::default()
         };
+        let mut value_name = "binary";
+        let mut value_options = crate::ValueCodecOptions::default();
+        let mut flatten = false;
         for (key, value) in options {
             match key.as_str() {
                 "timeout" => {
@@ -50,11 +55,27 @@ impl FilesystemFactory for KafkaFsFactory {
                 "partition_column" => fs_options.columns.partition = Some(value.clone()),
                 "timestamp_column" => fs_options.columns.timestamp = Some(value.clone()),
                 "headers_column" => fs_options.columns.headers = Some(value.clone()),
-                "value_format" if value == "binary" => {}
-                "value_format" | "value_schema" | "flatten_value" => {
-                    return Err(FsError::NotSupported(format!(
-                        "{key} needs a value schema; construct KafkaFs with KafkaFsOptions instead"
-                    )))
+                "value_format" => value_name = value,
+                "value_schema" => {
+                    value_options.schema =
+                        Some(Arc::new(serde_json::from_str(value).map_err(|e| {
+                            FsError::InvalidArgument(format!(
+                                "invalid Arrow value_schema JSON: {e}"
+                            ))
+                        })?))
+                }
+                "avro_schema" => value_options.avro_schema = Some(value.clone()),
+                "avro_writers" => {
+                    value_options.avro_writers = serde_json::from_str(value).map_err(|e| {
+                        FsError::InvalidArgument(format!("invalid avro_writers: {e}"))
+                    })?
+                }
+                "value_schema_id" => value_options.schema_id = Some(parse(key, value)?),
+                "flatten_value" => flatten = parse(key, value)?,
+                "value_options" => {
+                    value_options.options = serde_json::from_str(value).map_err(|e| {
+                        FsError::InvalidArgument(format!("invalid value_options: {e}"))
+                    })?
                 }
                 _ => match key.strip_prefix("topic_config.") {
                     Some(name) => {
@@ -68,6 +89,8 @@ impl FilesystemFactory for KafkaFsFactory {
                 },
             }
         }
+        fs_options.value_format =
+            crate::ValueFormat::from_name(value_name, &value_options, flatten)?;
         Ok(Arc::new(KafkaFs::new(
             RdKafkaBackend::new(&config, timeout)?,
             fs_options,
@@ -158,7 +181,7 @@ mod tests {
         assert!(error(&[("list_format", "xlsx")]).starts_with("invalid argument: "));
         assert!(error(&[("time_bucket", "week")]).starts_with("invalid argument: time_bucket"));
         assert!(error(&[("value_format", "json")])
-            .starts_with("not supported: value_format needs a value schema"));
+            .starts_with("invalid argument: value_format requires a compatible value_schema"));
         assert!(!error(&[("no.such.property", "1")]).is_empty());
     }
 }

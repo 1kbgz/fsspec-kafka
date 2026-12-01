@@ -7,8 +7,10 @@ from .filesystem import KafkaFile, KafkaFileSystem, KafkaHistoryFileSystem, Kafk
 from .fsspec_kafka import builtin_features, librdkafka_version, linked_to_libfsspec, list_topics
 from .sink import KafkaBatchReceipt, KafkaPublicationReceipt, KafkaRecoveryToken, KafkaSinkOptions, KafkaTableSink, KafkaTableWriter
 from .transaction import ProducedOffset, ProducerMessage, TransactionalProducer
+from .value_formats import DEFAULT_VALUE_FORMATS, ValueFormatRegistry, register_value_format
 
 __all__ = (
+    "DEFAULT_VALUE_FORMATS",
     "KafkaBatchReceipt",
     "KafkaFile",
     "KafkaFileSystem",
@@ -24,8 +26,10 @@ __all__ = (
     "ProducedOffset",
     "ProducerMessage",
     "TransactionalProducer",
+    "ValueFormatRegistry",
     "builtin_features",
     "librdkafka_version",
     "linked_to_libfsspec",
     "list_topics",
+    "register_value_format",
 )

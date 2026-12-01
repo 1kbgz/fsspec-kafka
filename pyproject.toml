@@ -52,6 +52,7 @@ develop = [
     "pandas",
     "pyarrow",
     "pytest",
+    "pytest-benchmark",
     "pytest-cov",
     "ruff",
     "twine",

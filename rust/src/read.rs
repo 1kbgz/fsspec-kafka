@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use arrow::array::{
     Array, ArrayRef, AsArray, BinaryArray, BinaryBuilder, Int32Builder, Int64Builder, MapBuilder,
-    RecordBatch, StringBuilder, StructArray, TimestampMillisecondBuilder,
+    RecordBatch, StringBuilder, StructArray, TimestampMillisecondBuilder, UInt64Builder,
 };
 use arrow::compute::{concat_batches, interleave};
 use arrow::datatypes::{DataType, Field, Fields, Schema, SchemaRef, TimeUnit};
@@ -18,6 +18,8 @@ use crate::backend::{Message, MessageStream};
 /// How message values become columns.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum ValueFormat {
+    /// A retained implementation selected from a value-format registry.
+    Registered(crate::RegisteredValue),
     /// `value: binary`.
     #[default]
     Binary,
@@ -47,6 +49,37 @@ pub enum ValueFormat {
 }
 
 impl ValueFormat {
+    pub fn from_name(
+        name: &str,
+        options: &crate::ValueCodecOptions,
+        flatten: bool,
+    ) -> FsResult<Self> {
+        Self::registered(crate::DEFAULT_VALUE_FORMATS.get(name, options)?, flatten)
+    }
+    pub fn registered(codec: Arc<dyn crate::ValueCodec>, flatten: bool) -> FsResult<Self> {
+        if flatten && codec.schema().is_none() {
+            return Err(crate::value::invalid(
+                "flatten_value does not apply to binary values",
+            ));
+        }
+        if codec.batched() && codec.schema().is_none() {
+            return Err(crate::value::invalid("batched codecs require a schema"));
+        }
+        if codec.max_message_bytes() == Some(0) {
+            return Err(crate::value::invalid("max_message_bytes must be positive"));
+        }
+        Ok(Self::Registered(crate::RegisteredValue { codec, flatten }))
+    }
+    pub(crate) fn codec(&self) -> Arc<dyn crate::ValueCodec> {
+        match self {
+            Self::Registered(v) => v.codec.clone(),
+            _ => Arc::new(crate::value::BuiltinCodec(self.clone())),
+        }
+    }
+    pub(crate) fn batched(&self) -> bool {
+        matches!(self, Self::Registered(v) if v.codec.batched())
+    }
+
     /// Avro values with the reader schema `avro_schema` (Avro JSON).
     pub fn avro(
         avro_schema: String,
@@ -68,6 +101,7 @@ impl ValueFormat {
     /// The schema and `flatten` setting of decoded values, or `None` for binary values.
     pub(crate) fn decoded(&self) -> Option<(&SchemaRef, bool)> {
         match self {
+            Self::Registered(v) => v.codec.schema().map(|s| (s, v.flatten)),
             Self::Binary => None,
             Self::Json { schema, flatten }
             | Self::ConfluentJson {
@@ -110,6 +144,9 @@ pub fn message_schema(format: DataFormat, value: &ValueFormat) -> SchemaRef {
             false,
         ));
     }
+    if value.batched() {
+        fields.push(Field::new("value_row", DataType::UInt64, true));
+    }
     match value.decoded() {
         None => fields.push(Field::new("value", DataType::Binary, true)),
         Some((schema, false)) => fields.push(Field::new(
@@ -124,7 +161,7 @@ pub fn message_schema(format: DataFormat, value: &ValueFormat) -> SchemaRef {
     Arc::new(Schema::new(fields))
 }
 
-fn nullable_fields(schema: &Schema) -> Fields {
+pub(crate) fn nullable_fields(schema: &Schema) -> Fields {
     schema
         .fields()
         .iter()
@@ -178,6 +215,14 @@ pub(crate) fn message_batch(
     value: &ValueFormat,
     messages: &[Message],
 ) -> FsResult<RecordBatch> {
+    let inputs = messages
+        .iter()
+        .map(|m| m.value.as_deref())
+        .collect::<Vec<_>>();
+    let codec = value.codec();
+    let decoded = codec.decode(&inputs)?;
+    crate::value::validate_decoded(codec.as_ref(), &inputs, &decoded)?;
+    let mut value_row = UInt64Builder::new();
     let mut topic = StringBuilder::new();
     let mut partition = Int32Builder::new();
     let mut offset = Int64Builder::new();
@@ -191,17 +236,20 @@ pub(crate) fn message_batch(
     );
     let mut key = BinaryBuilder::new();
     let mut headers = headers_builder();
-    for message in messages {
-        topic.append_value(topic_name);
-        partition.append_value(message.partition);
-        offset.append_value(message.offset);
-        timestamp.append_option(message.timestamp_ms);
-        key.append_option(message.key.as_deref());
-        for (name, header) in &message.headers {
-            headers.keys().append_value(name);
-            headers.values().append_option(header.as_deref());
+    for (message, count) in messages.iter().zip(&decoded.rows_per_message) {
+        for row in 0..*count {
+            value_row.append_option(message.value.as_ref().map(|_| row as u64));
+            topic.append_value(topic_name);
+            partition.append_value(message.partition);
+            offset.append_value(message.offset);
+            timestamp.append_option(message.timestamp_ms);
+            key.append_option(message.key.as_deref());
+            for (name, header) in &message.headers {
+                headers.keys().append_value(name);
+                headers.values().append_option(header.as_deref());
+            }
+            headers.append(true).map_err(arrow_error)?;
         }
-        headers.append(true).map_err(arrow_error)?;
     }
     let mut columns: Vec<ArrayRef> = vec![
         Arc::new(topic.finish()),
@@ -213,38 +261,49 @@ pub(crate) fn message_batch(
     if schema.column_with_name("headers").is_some() {
         columns.push(Arc::new(headers.finish()));
     }
-    let mut values = messages
-        .iter()
-        .map(|message| message.value.as_deref())
-        .collect::<Vec<_>>();
+    if value.batched() {
+        columns.push(Arc::new(value_row.finish()));
+    }
+    match value.decoded() {
+        Some((_, true)) => columns.extend_from_slice(decoded.values.columns()),
+        Some((_, false)) => columns.push(Arc::new(decoded.values)),
+        None => columns.push(decoded.values.column(0).clone()),
+    }
+    RecordBatch::try_new(schema.clone(), columns).map_err(arrow_error)
+}
+
+pub(crate) fn decode_builtin(
+    value: &ValueFormat,
+    inputs: &[Option<&[u8]>],
+) -> FsResult<StructArray> {
+    let mut values = inputs.to_vec();
     if let ValueFormat::ConfluentJson { .. } = value {
         for value in values.iter_mut().flatten() {
             *value = confluent_payload(value)?;
         }
     }
-    let decoded = match value {
-        ValueFormat::Binary => None,
+    match value {
+        ValueFormat::Binary => {
+            let array = BinaryArray::from(values);
+            let nulls = array.nulls().cloned();
+            StructArray::try_new(
+                vec![Field::new("value", DataType::Binary, true)].into(),
+                vec![Arc::new(array)],
+                nulls,
+            )
+            .map_err(arrow_error)
+        }
         ValueFormat::Json { schema, .. } | ValueFormat::ConfluentJson { schema, .. } => {
-            Some(decode_json(schema, &values)?)
+            decode_json(schema, &values)
         }
         ValueFormat::Avro {
             schema,
             avro_schema,
             framing,
             ..
-        } => Some(decode_avro(schema, avro_schema, framing, &values)?),
-    };
-    match (decoded, value.decoded()) {
-        (Some(decoded), Some((_, flatten))) => {
-            if flatten {
-                columns.extend_from_slice(decoded.columns());
-            } else {
-                columns.push(Arc::new(decoded));
-            }
-        }
-        _ => columns.push(Arc::new(BinaryArray::from(values))),
+        } => decode_avro(schema, avro_schema, framing, &values),
+        ValueFormat::Registered(_) => unreachable!("registered values use their retained codec"),
     }
-    RecordBatch::try_new(schema.clone(), columns).map_err(arrow_error)
 }
 
 /// Decodes one struct row per value, with null rows for tombstones.

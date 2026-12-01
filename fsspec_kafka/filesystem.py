@@ -44,6 +44,11 @@ class KafkaFileSystem(KafkaDataSource):
     ``fsspec.filesystem("kafka", **{"bootstrap.servers": "localhost:9092"})``. They can also
     come from fsspec configuration, such as ``FSSPEC_KAFKA='{"bootstrap.servers": "..."}'``.
 
+    ``value_format="arrow"`` batches adjacent rows with equal message fields.
+    ``value_options`` sets its ``max_rows_per_message`` and ``max_message_bytes`` limits.
+    Batched formats add ``value_row``; offsets and stream positions still count messages.
+    Registered formats use the same value pipeline.
+
     With ``value_format="json"``, values are JSON objects decoded with ``value_schema``.
     Decoded fields are nested in a ``value`` struct column, or placed beside the message
     columns with ``flatten_value=True``. ``value_format="confluent"`` reads JSON in Confluent
@@ -77,6 +82,7 @@ class KafkaFileSystem(KafkaDataSource):
         replication=-1,
         topic_config=None,
         value_format="binary",
+        value_options=None,
         value_schema=None,
         flatten_value=False,
         key_column=None,
@@ -100,6 +106,7 @@ class KafkaFileSystem(KafkaDataSource):
             replication=replication,
             topic_config={key: _property(value) for key, value in (topic_config or {}).items()},
             value_format=value_format,
+            value_options=json.dumps(value_options or {}),
             **_value_schema(value_format, value_schema),
             flatten_value=flatten_value,
             key_column=key_column,

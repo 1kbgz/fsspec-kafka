@@ -6,7 +6,16 @@ use rdkafka::config::ClientConfig;
 use rdkafka::error::KafkaResult;
 use rdkafka::util::get_rdkafka_version;
 
+mod arrow_value;
 mod backend;
+mod value;
+#[cfg(test)]
+mod value_tests;
+pub use value::{
+    register_value_format, DecodedValues, EncodedValue, RegisteredValue, ValueCodec,
+    ValueCodecFactory, ValueCodecOptions, ValueFormatDiscovery, ValueFormatRegistry,
+    DEFAULT_VALUE_FORMATS,
+};
 mod factory;
 mod fs;
 mod path;

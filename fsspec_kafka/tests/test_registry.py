@@ -48,3 +48,35 @@ def test_libfsspec_opens_kafka_urls(lib):
     assert string_at(path.data, path.len) == b"topic"
     lib.fsspec_string_free(path)
     lib.fsspec_fs_release(fs)
+
+
+def test_shared_filesystem_factory_uses_python_value_registry(lib):
+    import pyarrow as pa
+
+    calls = []
+
+    class Codec:
+        schema = pa.schema([("id", pa.int64())])
+        batched = False
+        max_message_bytes = None
+
+    def factory(**kwargs):
+        calls.append(kwargs)
+        return Codec()
+
+    fsspec_kafka.register_value_format("test-shared-value", factory)
+    options = lib.fsspec_options_new()
+    fs = c_void_p()
+    path = String()
+    try:
+        for key, value in [(b"bootstrap.servers", b"localhost:1"), (b"value_format", b"test-shared-value"), (b"value_options", b'{"setting":7}')]:
+            assert lib.fsspec_options_set(options, key, len(key), value, len(value)) == 0
+        url = b"kafka://topic"
+        assert lib.fsspec_url_to_fs(url, len(url), options, byref(fs), byref(path)) == 0, lib.fsspec_last_error_message()
+        assert len(calls) == 1
+        assert calls[0]["options"] == {"setting": 7}
+    finally:
+        lib.fsspec_options_free(options)
+        if fs:
+            lib.fsspec_fs_release(fs)
+            lib.fsspec_string_free(path)

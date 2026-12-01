@@ -359,3 +359,80 @@ def test_data_views_render_every_protocol(options, topic):
     assert pyarrow.parquet.read_table(view("kafka+time", time_bucket="day").open(f"{year}.parquet")).num_rows == 3
     assert view("kafka+records").cat_file("a") == b"a"
     assert pyarrow.parquet.read_table(view("kafka+history").open("b.parquet")).column("value").to_pylist() == [b"b"]
+
+
+def test_arrow_values_batch_rows_and_resume_by_message(options, empty_topic):
+    rows = pa.table({"key": ["a", "a", "a", "b", "b"], "id": [1, 2, 3, 4, 5]})
+    fs = fsspec.filesystem(
+        "kafka",
+        **options,
+        value_format="arrow",
+        value_schema=rows.select(["id"]).schema,
+        value_options={"max_rows_per_message": 2, "max_message_bytes": 4096},
+        flatten_value=True,
+        key_column="key",
+        batch_size=1,
+        skip_instance_cache=True,
+    )
+    with fs.open(f"{empty_topic}/0.arrow", "ab") as file:
+        file.write(_encode(rows, "arrow"))
+    with fs.open(f"{empty_topic}/0.parquet") as file:
+        table = pyarrow.parquet.read_table(file)
+    assert table.column("id").to_pylist() == [1, 2, 3, 4, 5]
+    assert table.column("offset").to_pylist() == [0, 0, 1, 2, 2]
+    assert table.column("value_row").to_pylist() == [0, 1, 0, 0, 1]
+    assert table.column("key").to_pylist() == [b"a", b"a", b"a", b"b", b"b"]
+    with fs.stream(f"{empty_topic}/0", start="beginning") as stream:
+        assert stream.poll(timeout=10).column("id").to_pylist() == [1, 2]
+        positions = stream.positions
+        assert positions == {0: 1}
+    with fs.stream(f"{empty_topic}/0", start=positions) as stream:
+        assert stream.poll(timeout=10).column("id").to_pylist() == [3]
+        assert stream.positions == {0: 2}
+    raw = fsspec.filesystem("kafka", **options, key_column="key", skip_instance_cache=True)
+    tombstone = pa.table({"key": [b"b"], "value": pa.array([None], type=pa.binary())})
+    with raw.open(f"{empty_topic}/0.arrow", "ab") as file:
+        file.write(_encode(tombstone, "arrow"))
+    with fs.open(f"{empty_topic}/0.arrow?start=3") as file:
+        table = pyarrow.ipc.open_stream(file).read_all()
+    assert table.column("offset").to_pylist() == [3]
+    assert table.column("id").to_pylist() == [None]
+    assert table.column("value_row").to_pylist() == [None]
+
+
+def test_oversized_arrow_row_is_rejected_before_producing(options, empty_topic):
+    rows = pa.table({"text": ["ok", "x" * 4096]})
+    fs = fsspec.filesystem(
+        "kafka",
+        **options,
+        value_format="arrow",
+        value_schema=rows.schema,
+        value_options={"max_message_bytes": 1024},
+        skip_instance_cache=True,
+    )
+    with pytest.raises(ValueError, match="exceeds"), fs.open(f"{empty_topic}/0.arrow", "ab") as file:
+        file.write(_encode(rows, "arrow"))
+        file.close()
+    assert fs.metadata(f"{empty_topic}/0")["high"] == 0
+
+
+def test_registered_python_value_codec_roundtrip(options, empty_topic):
+    from fsspec_kafka import register_value_format
+    from fsspec_kafka.tests.test_value_formats import BATCH, SCHEMA, factory
+
+    register_value_format("test-integration-decimal", factory, replace=True)
+    fs = fsspec.filesystem(
+        "kafka",
+        **options,
+        value_format="test-integration-decimal",
+        value_schema=SCHEMA,
+        flatten_value=True,
+        skip_instance_cache=True,
+    )
+    with fs.open(f"{empty_topic}/0.arrow", "ab") as file:
+        file.write(_encode(pa.Table.from_batches([BATCH]), "arrow"))
+    with fs.open(f"{empty_topic}/0.arrow") as file:
+        table = pyarrow.ipc.open_stream(file).read_all()
+    assert table.column("id").to_pylist() == [1, 2, 3]
+    assert table.column("offset").to_pylist() == [0, 1, 2]
+    assert "value_row" not in table.schema.names

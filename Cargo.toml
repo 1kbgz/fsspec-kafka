@@ -10,7 +10,7 @@ path = "rust/python/lib.rs"
 crate-type = ["cdylib"]
 
 [dependencies]
-arrow = { version = "60.1.0", default-features = false, features = ["ipc"] }
+arrow = { version = "60.1.0", default-features = false, features = ["ipc", "ffi"] }
 fsspec_data = "0.11.0"
 fsspec_kafka = { path = "./rust", version = "*" }
 fsspec_rs = "0.4.1"
