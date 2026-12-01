@@ -31,6 +31,7 @@ pub struct MessageTail {
     schema: SchemaRef,
     batch_size: usize,
     positions: BTreeMap<i32, i64>,
+    failed: bool,
 }
 
 impl MessageTail {
@@ -48,6 +49,7 @@ impl MessageTail {
             value,
             batch_size,
             positions,
+            failed: false,
         }
     }
 
@@ -65,19 +67,39 @@ impl MessageTail {
     /// Waits up to `timeout` for a message, then returns it with any others already
     /// received, up to the batch size. `None` means no message arrived in time.
     pub fn poll(&mut self, timeout: Duration) -> FsResult<Option<RecordBatch>> {
-        let Some(first) = self.messages.poll(timeout)? else {
+        if self.failed {
+            return Err(fsspec_rs::FsError::Other(
+                "stream failed; reopen from saved positions".into(),
+            ));
+        }
+        let Some(first) = self
+            .messages
+            .poll(timeout)
+            .inspect_err(|_| self.failed = true)?
+        else {
             return Ok(None);
         };
         let mut messages = vec![first];
         while messages.len() < self.batch_size {
-            match self.messages.poll(Duration::ZERO)? {
+            match self
+                .messages
+                .poll(Duration::ZERO)
+                .inspect_err(|_| self.failed = true)?
+            {
                 Some(message) => messages.push(message),
                 None => break,
             }
         }
+        let batch = match message_batch(&self.topic, &self.schema, &self.value, &messages) {
+            Ok(batch) => batch,
+            Err(error) => {
+                self.failed = true;
+                return Err(error);
+            }
+        };
         for message in &messages {
             self.positions.insert(message.partition, message.offset + 1);
         }
-        message_batch(&self.topic, &self.schema, &self.value, &messages).map(Some)
+        Ok(Some(batch))
     }
 }

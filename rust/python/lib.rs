@@ -8,6 +8,7 @@ mod fs;
 mod registry;
 mod sink;
 mod transaction;
+mod value;
 
 /// Version of the linked librdkafka.
 #[pyfunction]
@@ -31,6 +32,7 @@ fn list_topics(py: Python, config: HashMap<String, String>, timeout: f64) -> PyR
 
 #[pymodule]
 fn fsspec_kafka(m: &Bound<PyModule>) -> PyResult<()> {
+    value::register(m)?;
     registry::register(m.py())?;
     m.add_class::<transaction::PyTransactionalProducer>()?;
     m.add_class::<sink::PyKafkaSink>()?;

@@ -115,7 +115,7 @@ impl<B: KafkaBackend> Drop for MessageWriter<B> {
     }
 }
 
-/// Decodes a `format` file into one message per row. `columns` become message fields and
+/// Decodes a `format` file into messages according to the value codec. `columns` become message fields and
 /// the remaining columns the value. With `partition`, every row goes to that partition.
 pub(crate) fn file_messages(
     data: &[u8],
@@ -272,12 +272,9 @@ pub(crate) fn batch_messages(
         .map(|(index, _)| index)
         .collect::<Vec<_>>();
     let values = batch.project(&value_columns).map_err(arrow_error)?;
-    let values = encode_values(&values, value)?;
-
     let rows = batch.num_rows();
-    Ok((0..rows)
-        .zip(values)
-        .map(|(row, value)| NewMessage {
+    let envelopes = (0..rows)
+        .map(|row| NewMessage {
             partition: partition.or_else(|| {
                 let partitions = partitions.as_ref()?.as_primitive::<Int32Type>();
                 partitions.is_valid(row).then(|| partitions.value(row))
@@ -294,9 +291,74 @@ pub(crate) fn batch_messages(
                 .as_ref()
                 .map(|(map, keys, values)| row_headers(map, keys, values, row))
                 .unwrap_or_default(),
-            value,
+            value: None,
         })
-        .collect())
+        .collect::<Vec<_>>();
+    let codec = value.codec();
+    let mut messages = Vec::new();
+    let mut start = 0;
+    while start < rows {
+        let mut end = if codec.batched() { start + 1 } else { rows };
+        // Adjacent equal envelopes may share a value; ordering and keys never change.
+        while end < rows && envelopes[end] == envelopes[start] {
+            end += 1;
+        }
+        let envelope_bytes = if codec.max_message_bytes().is_some() {
+            envelopes[start..end]
+                .iter()
+                .map(envelope_size)
+                .collect::<FsResult<Vec<_>>>()?
+                .into_iter()
+                .max()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        let budget = codec.max_message_bytes().map_or(Ok(usize::MAX), |limit| {
+            limit
+                .checked_sub(envelope_bytes)
+                .ok_or_else(|| crate::value::invalid("message envelope exceeds max_message_bytes"))
+        })?;
+        let encoded = codec.encode(&values.slice(start, end - start), budget)?;
+        let mut row = start;
+        for encoded in encoded {
+            if encoded.rows == 0
+                || (!codec.batched() && encoded.rows != 1)
+                || encoded.rows > end - row
+                || (encoded.value.is_none() && encoded.rows != 1)
+            {
+                return Err(crate::value::invalid(
+                    "value encoder returned inconsistent row counts",
+                ));
+            }
+            if encoded.value.as_ref().is_some_and(|v| v.len() > budget) {
+                return Err(crate::value::invalid(
+                    "encoded value exceeds max_message_bytes",
+                ));
+            }
+            let mut message = envelopes[row].clone();
+            message.value = encoded.value;
+            messages.push(message);
+            row += encoded.rows;
+        }
+        if row != end {
+            return Err(crate::value::invalid("value encoder omitted input rows"));
+        }
+        start = end;
+    }
+    Ok(messages)
+}
+
+// Conservative uncompressed Kafka record/batch framing plus key and header bytes.
+fn envelope_size(message: &NewMessage) -> FsResult<usize> {
+    let mut size = 128usize.checked_add(message.key.as_ref().map_or(0, Vec::len));
+    for (name, value) in &message.headers {
+        size = size
+            .and_then(|n| n.checked_add(20))
+            .and_then(|n| n.checked_add(name.len()))
+            .and_then(|n| n.checked_add(value.as_ref().map_or(0, Vec::len)));
+    }
+    size.ok_or_else(|| crate::value::invalid("message envelope size overflow"))
 }
 
 fn row_headers(
@@ -322,8 +384,12 @@ fn row_headers(
 
 /// One value per row: the single value column as bytes, or the value columns as a JSON
 /// object or Avro record.
-fn encode_values(values: &RecordBatch, value: &ValueFormat) -> FsResult<Vec<Option<Vec<u8>>>> {
+pub(crate) fn encode_values(
+    values: &RecordBatch,
+    value: &ValueFormat,
+) -> FsResult<Vec<Option<Vec<u8>>>> {
     match value {
+        ValueFormat::Registered(_) => unreachable!("registered values use their retained codec"),
         ValueFormat::Binary => {
             if values.num_columns() != 1 {
                 let names = values

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use arrow::ipc::reader::StreamReader;
 use arrow::ipc::writer::StreamWriter;
-use fsspec_data::{AvroFraming, DataFormat};
+use fsspec_data::DataFormat;
 use fsspec_kafka::{
     KafkaFs, KafkaFsOptions, KafkaView, MessageColumns, MessageTail, RdKafkaBackend, StreamStart,
     TimeLevel, ValueFormat,
@@ -18,7 +18,7 @@ use pyo3::exceptions::{
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-fn fs_error(err: FsError) -> PyErr {
+pub(super) fn fs_error(err: FsError) -> PyErr {
     match err {
         FsError::NotFound(msg) => PyFileNotFoundError::new_err(msg),
         FsError::PermissionDenied(msg) => PyPermissionError::new_err(msg),
@@ -232,6 +232,7 @@ impl RustKafkaFs {
         replication=-1,
         topic_config=BTreeMap::new(),
         value_format="binary",
+        value_options=None,
         value_schema=None,
         value_schema_id=None,
         avro_schema=None,
@@ -257,6 +258,7 @@ impl RustKafkaFs {
         replication: i32,
         topic_config: BTreeMap<String, String>,
         value_format: &str,
+        value_options: Option<String>,
         value_schema: Option<Vec<u8>>,
         value_schema_id: Option<u32>,
         avro_schema: Option<String>,
@@ -274,35 +276,22 @@ impl RustKafkaFs {
                     .map_err(|e| PyValueError::new_err(e.to_string()))
             })
             .transpose()?;
-        let value_format = match (value_format, schema, avro_schema) {
-            ("binary", None, None) if !flatten_value => ValueFormat::Binary,
-            ("json", Some(schema), None) => ValueFormat::Json {
+        let value_format = ValueFormat::from_name(
+            value_format,
+            &fsspec_kafka::ValueCodecOptions {
                 schema,
-                flatten: flatten_value,
-            },
-            ("confluent", Some(schema), None) => ValueFormat::ConfluentJson {
-                schema,
-                flatten: flatten_value,
-                schema_id: value_schema_id,
-            },
-            ("avro", None, Some(avro_schema)) => {
-                ValueFormat::avro(avro_schema, AvroFraming::Unframed, None, flatten_value)
-                    .map_err(fs_error)?
-            }
-            ("confluent", None, Some(avro_schema)) => ValueFormat::avro(
                 avro_schema,
-                AvroFraming::Confluent(avro_writers.unwrap_or_default()),
-                value_schema_id,
-                flatten_value,
-            )
-            .map_err(fs_error)?,
-            _ => {
-                return Err(PyValueError::new_err(
-                    "value_format must be 'binary', or 'json', 'confluent', or 'avro' with a \
-                     value_schema; value_schema and flatten_value do not apply to 'binary'",
-                ))
-            }
-        };
+                avro_writers: avro_writers.unwrap_or_default(),
+                schema_id: value_schema_id,
+                options: value_options
+                    .map(|s| serde_json::from_str(&s))
+                    .transpose()
+                    .map_err(|e| PyValueError::new_err(format!("invalid value_options: {e}")))?
+                    .unwrap_or_default(),
+            },
+            flatten_value,
+        )
+        .map_err(fs_error)?;
         let options = KafkaFsOptions {
             view: KafkaView::parse(view).map_err(fs_error)?,
             time_bucket: TimeLevel::parse(time_bucket).map_err(fs_error)?,
