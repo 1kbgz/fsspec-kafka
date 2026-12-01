@@ -855,8 +855,10 @@ mod tests {
                 KafkaSinkOptions::default()
             )
             .is_err());
-        let mut options = KafkaSinkOptions::default();
-        options.max_metadata_bytes = 0;
+        let options = KafkaSinkOptions {
+            max_metadata_bytes: 0,
+            ..Default::default()
+        };
         assert!(sink
             .open_writer(batch().schema(), WriteMode::Create, options)
             .is_err());

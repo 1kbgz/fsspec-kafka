@@ -1,5 +1,5 @@
 use chrono::{DateTime, Datelike, Days, Months, NaiveDate, NaiveDateTime, TimeDelta, Weekday};
-use fsspec_data::DataFormat;
+use fsspec_data::{DataFormat, DEFAULT_REGISTRY};
 use fsspec_rs::{FsError, FsResult};
 
 /// The directory of ISO week buckets in a `kafka+time` topic.
@@ -297,9 +297,19 @@ impl KafkaPath {
             .split('/')
             .filter(|segment| !segment.is_empty())
             .collect::<Vec<_>>();
+        let encoded = if segments.len() == 1 || matches!(view, KafkaView::Offset | KafkaView::Time)
+        {
+            segments
+                .last()
+                .map(|name| split_format(name))
+                .transpose()?
+                .flatten()
+        } else {
+            None
+        };
         let parsed = match (view, segments.as_slice()) {
             (_, []) => Self::Root,
-            (_, [name]) => match split_format(name) {
+            (_, [name]) => match encoded {
                 Some((topic, format)) => Self::TopicSnapshot {
                     topic: topic_name(topic)?,
                     format,
@@ -307,10 +317,11 @@ impl KafkaPath {
                 None => Self::Topic(topic_name(name)?),
             },
             (KafkaView::Offset, [topic, rest @ ..]) => {
-                return parse_offset(topic_name(topic)?, rest, query).ok_or_else(|| invalid(path))
+                return parse_offset(topic_name(topic)?, rest, query, encoded)
+                    .ok_or_else(|| invalid(path))
             }
             (KafkaView::Time, [topic, rest @ ..]) => {
-                parse_time(topic_name(topic)?, rest).ok_or_else(|| invalid(path))?
+                parse_time(topic_name(topic)?, rest, encoded).ok_or_else(|| invalid(path))?
             }
             (KafkaView::Records, [topic, key @ ..]) => Self::Records {
                 topic: topic_name(topic)?,
@@ -382,9 +393,14 @@ impl KafkaPath {
     }
 }
 
-fn parse_offset(topic: String, rest: &[&str], query: Option<&str>) -> Option<KafkaPath> {
+fn parse_offset(
+    topic: String,
+    rest: &[&str],
+    query: Option<&str>,
+    encoded: Option<(&str, DataFormat)>,
+) -> Option<KafkaPath> {
     let parsed = match rest {
-        [name] => match split_format(name) {
+        [name] => match encoded {
             Some((partition, format)) => {
                 let (start, limit) = parse_query(query.unwrap_or("")).ok()?;
                 return Some(KafkaPath::PartitionRead {
@@ -397,8 +413,8 @@ fn parse_offset(topic: String, rest: &[&str], query: Option<&str>) -> Option<Kaf
             }
             None => KafkaPath::Partition(topic, partition_id(name)?),
         },
-        [partition, name] => {
-            let (range, format) = split_format(name)?;
+        [partition, _] => {
+            let (range, format) = encoded?;
             KafkaPath::Window {
                 topic,
                 partition: partition_id(partition)?,
@@ -411,9 +427,13 @@ fn parse_offset(topic: String, rest: &[&str], query: Option<&str>) -> Option<Kaf
     query.is_none().then_some(parsed)
 }
 
-fn parse_time(topic: String, rest: &[&str]) -> Option<KafkaPath> {
+fn parse_time(
+    topic: String,
+    rest: &[&str],
+    encoded: Option<(&str, DataFormat)>,
+) -> Option<KafkaPath> {
     let (last, parents) = rest.split_last()?;
-    let (name, format) = match split_format(last) {
+    let (name, format) = match encoded {
         Some((name, format)) => (name, Some(format)),
         None => (*last, None),
     };
@@ -498,16 +518,25 @@ fn offset(value: &str) -> Option<i64> {
     value.parse().ok()
 }
 
-fn split_format(name: &str) -> Option<(&str, DataFormat)> {
-    let (stem, extension) = name.rsplit_once('.')?;
-    let format = match extension {
-        "arrow" | "ipc" => DataFormat::Arrow,
-        "parquet" | "pq" => DataFormat::Parquet,
-        "csv" => DataFormat::Csv,
-        "jsonl" | "ndjson" => DataFormat::JsonLines,
-        _ => return None,
+fn split_format(name: &str) -> FsResult<Option<(&str, DataFormat)>> {
+    let Some(format) = DEFAULT_REGISTRY
+        .from_path(name)
+        .map_err(|e| FsError::InvalidArgument(e.to_string()))?
+    else {
+        return Ok(None);
     };
-    Some((stem, format))
+    let descriptor = DEFAULT_REGISTRY
+        .get(&format)
+        .map_err(|e| FsError::InvalidArgument(e.to_string()))?
+        .descriptor();
+    let lower = name.to_ascii_lowercase();
+    let suffix = descriptor
+        .suffixes
+        .iter()
+        .filter(|s| lower.ends_with(&format!(".{s}")))
+        .max_by_key(|s| s.len())
+        .ok_or_else(|| FsError::InvalidArgument("codec suffix changed during lookup".into()))?;
+    Ok(Some((&name[..name.len() - suffix.len() - 1], format)))
 }
 
 fn parse_window(range: &str) -> Option<Window> {

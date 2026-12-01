@@ -1,9 +1,8 @@
-use std::io::{self, Cursor, Read, Seek, SeekFrom, Write};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::sync::Arc;
 
 use arrow::array::{Array, ArrayRef, AsArray, MapArray, RecordBatch};
 use arrow::compute::cast;
-use arrow::csv::reader::Format;
 use arrow::datatypes::{
     DataType, Field, Int32Type, Schema, SchemaRef, TimeUnit, TimestampMillisecondType,
 };
@@ -125,15 +124,16 @@ pub(crate) fn file_messages(
     columns: &MessageColumns,
     partition: Option<i32>,
 ) -> FsResult<Vec<NewMessage>> {
-    let schema = match format {
-        DataFormat::Csv | DataFormat::JsonLines => {
-            Some(text_schema(data, &format, value, columns)?)
-        }
-        _ => None,
+    let codec = DEFAULT_REGISTRY
+        .get(&format)
+        .map_err(|error| FsError::InvalidArgument(error.to_string()))?;
+    let schema = if codec.capabilities().needs_schema {
+        Some(text_schema(data, codec.as_ref(), value, columns)?)
+    } else {
+        None
     };
-    let decoded = DEFAULT_REGISTRY
-        .get(format)
-        .and_then(|codec| codec.decode(data, schema))
+    let decoded = codec
+        .decode(data, schema)
         .map_err(|error| FsError::InvalidArgument(error.to_string()))?;
     let mut messages = Vec::new();
     for batch in &decoded.batches {
@@ -146,7 +146,7 @@ pub(crate) fn file_messages(
 /// (integers) and timestamps (RFC 3339); value columns follow `value`.
 fn text_schema(
     data: &[u8],
-    format: &DataFormat,
+    codec: &dyn fsspec_data::Codec,
     value: &ValueFormat,
     columns: &MessageColumns,
 ) -> FsResult<SchemaRef> {
@@ -172,13 +172,12 @@ fn text_schema(
                 .map(|field| field.as_ref().clone().with_nullable(true)),
         ),
     }
-    if *format == DataFormat::JsonLines {
+    if codec.descriptor().media_type != "text/csv" {
         return Ok(Arc::new(Schema::new(fields)));
     }
     // CSV columns are matched by position, so order the fields like the header.
-    let (header, _) = Format::default()
-        .with_header(true)
-        .infer_schema(Cursor::new(data), Some(0))
+    let header = codec
+        .infer_schema(data, Some(0), false)
         .map_err(|error| FsError::InvalidArgument(error.to_string()))?;
     let fields = header
         .fields()

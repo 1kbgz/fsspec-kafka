@@ -387,10 +387,19 @@ pub struct EncodedFile {
 
 impl EncodedFile {
     pub fn new(batches: MessageBatches, format: DataFormat, info: FileInfo) -> FsResult<Self> {
-        let sink = SharedBuffer::default();
-        let writer = DEFAULT_REGISTRY
+        let codec = DEFAULT_REGISTRY
             .get(format)
-            .and_then(|codec| codec.start_owned_writer(batches.schema(), Box::new(sink.clone())))
+            .map_err(|e| FsError::Other(e.to_string()))?;
+        Self::with_codec(batches, codec, info)
+    }
+    pub(crate) fn with_codec(
+        batches: MessageBatches,
+        codec: Arc<dyn fsspec_data::Codec>,
+        info: FileInfo,
+    ) -> FsResult<Self> {
+        let sink = SharedBuffer::default();
+        let writer = codec
+            .start_owned_writer(batches.schema(), Box::new(sink.clone()))
             .map_err(|error| FsError::Other(error.to_string()))?;
         let mut file = Self {
             batches,

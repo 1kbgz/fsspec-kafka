@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fsspec.core import url_to_fs
+from fsspec_data import DEFAULT_REGISTRY
 
 from .sink import KafkaTableSink
 
@@ -22,6 +23,6 @@ def open_kafka_sink(url, options):
     metadata_topic = options.pop("metadata_topic", None)
     if not isinstance(metadata_topic, str) or not metadata_topic:
         raise ValueError("Kafka sinks require an explicit metadata_topic option")
-    if topic.endswith((".arrow", ".parquet", ".csv", ".jsonl", ".avro")):
+    if DEFAULT_REGISTRY.from_path(topic) is not None:
         raise ValueError("Kafka sink URL requires a logical topic without an encoding suffix")
     return KafkaTableSink(options, topic, metadata_topic)
