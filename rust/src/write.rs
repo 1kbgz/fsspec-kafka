@@ -126,7 +126,9 @@ pub(crate) fn file_messages(
     partition: Option<i32>,
 ) -> FsResult<Vec<NewMessage>> {
     let schema = match format {
-        DataFormat::Csv | DataFormat::JsonLines => Some(text_schema(data, format, value, columns)?),
+        DataFormat::Csv | DataFormat::JsonLines => {
+            Some(text_schema(data, &format, value, columns)?)
+        }
         _ => None,
     };
     let decoded = DEFAULT_REGISTRY
@@ -144,7 +146,7 @@ pub(crate) fn file_messages(
 /// (integers) and timestamps (RFC 3339); value columns follow `value`.
 fn text_schema(
     data: &[u8],
-    format: DataFormat,
+    format: &DataFormat,
     value: &ValueFormat,
     columns: &MessageColumns,
 ) -> FsResult<SchemaRef> {
@@ -170,7 +172,7 @@ fn text_schema(
                 .map(|field| field.as_ref().clone().with_nullable(true)),
         ),
     }
-    if format == DataFormat::JsonLines {
+    if *format == DataFormat::JsonLines {
         return Ok(Arc::new(Schema::new(fields)));
     }
     // CSV columns are matched by position, so order the fields like the header.

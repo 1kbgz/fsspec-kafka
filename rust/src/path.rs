@@ -229,7 +229,7 @@ pub struct Window {
 }
 
 impl Window {
-    fn name(self, format: DataFormat) -> String {
+    fn name(self, format: &DataFormat) -> String {
         match self.end {
             Some(end) => format!("{}-{end}.{}", self.start, format.as_str()),
             None => format!("{}-.{}", self.start, format.as_str()),
@@ -340,7 +340,7 @@ impl KafkaPath {
                 partition,
                 window,
                 format,
-            } => format!("{topic}/{partition}/{}", window.name(*format)),
+            } => format!("{topic}/{partition}/{}", window.name(format)),
             Self::PartitionRead {
                 topic,
                 partition,

@@ -328,7 +328,7 @@ impl<B: KafkaBackend> KafkaFs<B> {
         let path = self.key_path(topic, key);
         let mut info = match self.options.view {
             KafkaView::History => {
-                let mut info = data_file(path, self.options.list_format);
+                let mut info = data_file(path, self.options.list_format.clone());
                 info.extra.insert("kind".into(), "history".into());
                 info
             }
@@ -520,7 +520,7 @@ impl<B: KafkaBackend> KafkaFs<B> {
             .level()
             .is_none_or(|level| level >= self.options.time_bucket);
         let format = if listed && leaf {
-            Some(self.options.list_format)
+            Some(self.options.list_format.clone())
         } else {
             format
         };
@@ -528,7 +528,7 @@ impl<B: KafkaBackend> KafkaFs<B> {
         let path = KafkaPath::Bucket {
             topic: topic.to_string(),
             bucket,
-            format,
+            format: format.clone(),
         }
         .to_path();
         let mut info = match format {
@@ -622,14 +622,14 @@ impl<B: KafkaBackend> KafkaFs<B> {
                         Ok(message) => message.key.as_deref() == Some(key.as_slice()),
                         Err(_) => true,
                     });
-                (topic, self.options.list_format, Box::new(messages))
+                (topic, self.options.list_format.clone(), Box::new(messages))
             }
             path => return Err(FsError::IsADirectory(path.to_path())),
         };
         let batches = MessageBatches::new(
             &topic,
             messages,
-            format,
+            format.clone(),
             self.options.value_format.clone(),
             self.options.batch_size,
         );
@@ -718,7 +718,13 @@ impl<B: KafkaBackend> KafkaFs<B> {
                 Ok(windows(marks, self.options.window_size)
                     .into_iter()
                     .map(|window| {
-                        window_file(&topic, partition, window, self.options.list_format, marks)
+                        window_file(
+                            &topic,
+                            partition,
+                            window,
+                            self.options.list_format.clone(),
+                            marks,
+                        )
                     })
                     .collect())
             }
@@ -767,7 +773,13 @@ impl<B: KafkaBackend> KafkaFs<B> {
                 if !windows(marks, self.options.window_size).contains(window) {
                     return Err(FsError::NotFound(path.to_path()));
                 }
-                Ok(window_file(topic, *partition, *window, *format, marks))
+                Ok(window_file(
+                    topic,
+                    *partition,
+                    *window,
+                    format.clone(),
+                    marks,
+                ))
             }
             KafkaPath::PartitionRead {
                 topic,
@@ -776,11 +788,11 @@ impl<B: KafkaBackend> KafkaFs<B> {
                 ..
             } => {
                 self.partition(topic, *partition)?;
-                Ok(data_file(path.to_path(), *format))
+                Ok(data_file(path.to_path(), format.clone()))
             }
             KafkaPath::TopicSnapshot { topic, format } => {
                 self.backend.topic(topic)?;
-                Ok(data_file(path.to_path(), *format))
+                Ok(data_file(path.to_path(), format.clone()))
             }
             KafkaPath::Weeks(topic) => {
                 self.backend.topic(topic)?;
@@ -802,7 +814,7 @@ impl<B: KafkaBackend> KafkaFs<B> {
                 if too_deep || leaf && format.is_none() {
                     return Err(FsError::NotFound(path.to_path()));
                 }
-                Ok(self.bucket_info(topic, bucket.clone(), *format, false))
+                Ok(self.bucket_info(topic, bucket.clone(), format.clone(), false))
             }
             KafkaPath::Records { topic, key } | KafkaPath::History { topic, key } => {
                 self.info_key(topic, key)
@@ -1039,7 +1051,7 @@ fn window_file(
         topic: topic.to_string(),
         partition,
         window,
-        format,
+        format: format.clone(),
     };
     let mut info = data_file(path.to_path(), format);
     // Retention can remove the start of the first window; compaction can leave gaps.
