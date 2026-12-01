@@ -80,6 +80,14 @@ schema = SchemaRef("confluent://orders-value/versions/latest", storage_options={
 fs = fsspec.filesystem("kafka", **options, value_format="confluent", value_schema=schema, flatten_value=True)
 ```
 
+Message-file suffixes resolve through `fsspec_data.DEFAULT_REGISTRY`, including registered
+custom codecs and compound suffixes. The Python extension shares that registry with native
+Kafka reads and appends. Codecs must encode the message schema for reads and decode rows for
+appends; the existing message-column mapping still applies. CSV encodings omit headers and
+require flattened values. Logical table-sink URLs reject registered encoding suffixes.
+See the [codec registration guide](https://github.com/1kbgz/fsspec-data/blob/main/docs/how-to-register-codecs.md)
+to register an implementation or package entry point.
+
 Topics are append-only. Opening `topic.format`, or `topic/partition.format` in `kafka+offset`, with mode `"ab"` produces one message per row of the file when it closes. The mapped columns set the message fields, and the remaining columns are the value: a JSON object with `value_format="json"`, an Avro record with Avro values, otherwise a single binary or string column. CSV and JSON Lines columns are typed from `value_schema`.
 
 ```python
