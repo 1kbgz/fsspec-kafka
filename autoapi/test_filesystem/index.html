@@ -137,6 +137,11 @@
       <span class="fd-link-text">fsspec_kafka.transaction</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../fsspec_kafka/value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -168,6 +173,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_transactions/index.html">
       <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -316,6 +326,15 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_filesystem.test_data_views_render_every_protocol">test_data_views_render_every_protocol()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_arrow_values_batch_rows_and_resume_by_message">test_arrow_values_batch_rows_and_resume_by_message()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_oversized_arrow_row_is_rejected_before_producing">test_oversized_arrow_row_is_rejected_before_producing()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_registered_python_value_codec_roundtrip">test_registered_python_value_codec_roundtrip()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -436,6 +455,15 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_filesystem.test_data_views_render_every_protocol" title="test_filesystem.test_data_views_render_every_protocol"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_data_views_render_every_protocol</span></code></a>(options, topic)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_filesystem.test_arrow_values_batch_rows_and_resume_by_message" title="test_filesystem.test_arrow_values_batch_rows_and_resume_by_message"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_arrow_values_batch_rows_and_resume_by_message</span></code></a>(...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_filesystem.test_oversized_arrow_row_is_rejected_before_producing" title="test_filesystem.test_oversized_arrow_row_is_rejected_before_producing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_oversized_arrow_row_is_rejected_before_producing</span></code></a>(...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_filesystem.test_registered_python_value_codec_roundtrip" title="test_filesystem.test_registered_python_value_codec_roundtrip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_registered_python_value_codec_roundtrip</span></code></a>(options, ...)</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -599,6 +627,21 @@
 <span class="sig-prename descclassname"><span class="pre">test_filesystem.</span></span><span class="sig-name descname"><span class="pre">test_data_views_render_every_protocol</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_filesystem.test_data_views_render_every_protocol" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="test_filesystem.test_arrow_values_batch_rows_and_resume_by_message">
+<span class="sig-prename descclassname"><span class="pre">test_filesystem.</span></span><span class="sig-name descname"><span class="pre">test_arrow_values_batch_rows_and_resume_by_message</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty_topic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_filesystem.test_arrow_values_batch_rows_and_resume_by_message" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_filesystem.test_oversized_arrow_row_is_rejected_before_producing">
+<span class="sig-prename descclassname"><span class="pre">test_filesystem.</span></span><span class="sig-name descname"><span class="pre">test_oversized_arrow_row_is_rejected_before_producing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty_topic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_filesystem.test_oversized_arrow_row_is_rejected_before_producing" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_filesystem.test_registered_python_value_codec_roundtrip">
+<span class="sig-prename descclassname"><span class="pre">test_filesystem.</span></span><span class="sig-name descname"><span class="pre">test_registered_python_value_codec_roundtrip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">empty_topic</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_filesystem.test_registered_python_value_codec_roundtrip" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </section>
 </section>
 
@@ -736,6 +779,15 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_filesystem.test_data_views_render_every_protocol">test_data_views_render_every_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_arrow_values_batch_rows_and_resume_by_message">test_arrow_values_batch_rows_and_resume_by_message()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_oversized_arrow_row_is_rejected_before_producing">test_oversized_arrow_row_is_rejected_before_producing()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_filesystem.test_registered_python_value_codec_roundtrip">test_registered_python_value_codec_roundtrip()</a>
   </li>
 </ul>
 

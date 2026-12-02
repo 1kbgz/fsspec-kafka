@@ -1,0 +1,93 @@
+fsspec_kafka.value_formats
+==========================
+
+.. py:module:: fsspec_kafka.value_formats
+
+.. autoapi-nested-parse::
+
+   Factories for Kafka message values, separate from rendered file codecs.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_kafka.value_formats.VALUE_FORMAT_ENTRY_POINT_GROUP
+   fsspec_kafka.value_formats.DEFAULT_VALUE_FORMATS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_kafka.value_formats.ValueFormatRegistry
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka.value_formats._name
+   fsspec_kafka.value_formats.register_value_format
+
+
+Module Contents
+---------------
+
+.. py:data:: VALUE_FORMAT_ENTRY_POINT_GROUP
+   :value: 'fsspec_kafka.value_formats'
+
+
+.. py:function:: _name(value)
+
+.. py:class:: ValueFormatRegistry(*, discover_entry_points=True, _shared=False)
+
+   Factories configure codecs once; existing filesystems retain selected codecs.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:attribute:: _discover_entry_points
+      :value: True
+
+
+
+   .. py:attribute:: _entries
+      :value: None
+
+
+
+   .. py:attribute:: _lock
+
+
+   .. py:attribute:: _loading
+
+
+   .. py:method:: register(name, factory, *, replace=False)
+
+
+   .. py:method:: _discover(name)
+
+
+   .. py:method:: get(name, *, schema=None, avro_schema=None, avro_writers=(), schema_id=None, options=None)
+
+      Configure a retained codec. encode returns (row count, value) pairs;
+      decode returns a StructArray and row counts for the input messages.
+
+
+
+   .. py:method:: names()
+
+      Installed format names, without loading entry points.
+
+
+
+.. py:data:: DEFAULT_VALUE_FORMATS
+
+.. py:function:: register_value_format(name, factory, *, replace=False)
+

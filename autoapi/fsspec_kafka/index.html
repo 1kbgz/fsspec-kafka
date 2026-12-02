@@ -137,6 +137,11 @@
       <span class="fd-link-text">fsspec_kafka.transaction</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -168,6 +173,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_transactions/index.html">
       <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -216,6 +226,9 @@
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#submodules">Submodules</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#attributes">Attributes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#classes">Classes</a>
@@ -595,6 +608,42 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.TransactionalProducer.__exit__">TransactionalProducer.__exit__()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.DEFAULT_VALUE_FORMATS">DEFAULT_VALUE_FORMATS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.ValueFormatRegistry">ValueFormatRegistry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._native">ValueFormatRegistry._native</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._discover_entry_points">ValueFormatRegistry._discover_entry_points</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._entries">ValueFormatRegistry._entries</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._lock">ValueFormatRegistry._lock</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._loading">ValueFormatRegistry._loading</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.register">ValueFormatRegistry.register()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._discover">ValueFormatRegistry._discover()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.get">ValueFormatRegistry.get()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.names">ValueFormatRegistry.names()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.register_value_format">register_value_format()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -623,8 +672,19 @@
 <li class="toctree-l1"><a class="reference internal" href="fsspec_kafka/index.html">fsspec_kafka.fsspec_kafka</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sink/index.html">fsspec_kafka.sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transaction/index.html">fsspec_kafka.transaction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="value_formats/index.html">fsspec_kafka.value_formats</a></li>
 </ul>
 </div>
+</section>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.DEFAULT_VALUE_FORMATS" title="fsspec_kafka.DEFAULT_VALUE_FORMATS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_VALUE_FORMATS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
@@ -675,6 +735,9 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.TransactionalProducer" title="fsspec_kafka.TransactionalProducer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TransactionalProducer</span></code></a></p></td>
 <td><p>One caller-named producer; constructing a replacement fences its predecessor.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.ValueFormatRegistry" title="fsspec_kafka.ValueFormatRegistry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ValueFormatRegistry</span></code></a></p></td>
+<td><p>Factories configure codecs once; existing filesystems retain selected codecs.</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -692,6 +755,9 @@
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.list_topics" title="fsspec_kafka.list_topics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_topics</span></code></a>(config[, timeout]) → list[str]</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.register_value_format" title="fsspec_kafka.register_value_format"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_value_format</span></code></a>(name, factory, *[, replace])</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -826,7 +892,7 @@ Values for whence are:</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_kafka.KafkaFileSystem">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaFileSystem" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="describe/index.html#fsspec_kafka.describe.KafkaDataSource" title="fsspec_kafka.describe.KafkaDataSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fsspec_kafka.describe.KafkaDataSource</span></code></a></p>
 <p>Kafka topics as an fsspec filesystem, with partitions of fixed offset windows.</p>
 <p>Registered as <code class="docutils literal notranslate"><span class="pre">kafka+offset</span></code> and <code class="docutils literal notranslate"><span class="pre">kafka</span></code>. <code class="docutils literal notranslate"><span class="pre">topic/partition/start-end.arrow</span></code> is a
@@ -840,6 +906,10 @@ renders its topics, partitions, buckets, and keys as Parquet, CSV, and JSON file
 <p>Storage options other than the named arguments are librdkafka properties, for example
 <code class="docutils literal notranslate"><span class="pre">fsspec.filesystem(&quot;kafka&quot;,</span> <span class="pre">**{&quot;bootstrap.servers&quot;:</span> <span class="pre">&quot;localhost:9092&quot;})</span></code>. They can also
 come from fsspec configuration, such as <code class="docutils literal notranslate"><span class="pre">FSSPEC_KAFKA='{&quot;bootstrap.servers&quot;:</span> <span class="pre">&quot;...&quot;}'</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">value_format=&quot;arrow&quot;</span></code> batches adjacent rows with equal message fields.
+<code class="docutils literal notranslate"><span class="pre">value_options</span></code> sets its <code class="docutils literal notranslate"><span class="pre">max_rows_per_message</span></code> and <code class="docutils literal notranslate"><span class="pre">max_message_bytes</span></code> limits.
+Batched formats add <code class="docutils literal notranslate"><span class="pre">value_row</span></code>; offsets and stream positions still count messages.
+Registered formats use the same value pipeline.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">value_format=&quot;json&quot;</span></code>, values are JSON objects decoded with <code class="docutils literal notranslate"><span class="pre">value_schema</span></code>.
 Decoded fields are nested in a <code class="docutils literal notranslate"><span class="pre">value</span></code> struct column, or placed beside the message
 columns with <code class="docutils literal notranslate"><span class="pre">flatten_value=True</span></code>. <code class="docutils literal notranslate"><span class="pre">value_format=&quot;confluent&quot;</span></code> reads JSON in Confluent
@@ -1065,7 +1135,7 @@ mapping start at the beginning. Partitions added to the topic later are not foll
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_kafka.KafkaHistoryFileSystem">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaHistoryFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaHistoryFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaHistoryFileSystem" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaHistoryFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaHistoryFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaHistoryFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#fsspec_kafka.KafkaFileSystem" title="fsspec_kafka.KafkaFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaFileSystem</span></code></a></p>
 <p>Every message of each key, registered as <code class="docutils literal notranslate"><span class="pre">kafka+history</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">topic/{key...}</span></code> is a file of the key’s retained messages in <code class="docutils literal notranslate"><span class="pre">list_format</span></code>,
@@ -1110,7 +1180,7 @@ storing this instance.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_kafka.KafkaRecordsFileSystem">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaRecordsFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaRecordsFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaRecordsFileSystem" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaRecordsFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaRecordsFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaRecordsFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#fsspec_kafka.KafkaFileSystem" title="fsspec_kafka.KafkaFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaFileSystem</span></code></a></p>
 <p>The latest value of each key in a compacted topic, registered as <code class="docutils literal notranslate"><span class="pre">kafka+records</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">topic/{key...}</span></code> reads, writes, and deletes one key: writing produces a message and
@@ -1218,7 +1288,7 @@ return them as one record batch, or <code class="docutils literal notranslate"><
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_kafka.KafkaTimeFileSystem">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaTimeFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaTimeFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaTimeFileSystem" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaTimeFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arrow'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1024</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_admin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partitions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replication</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'binary'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flatten_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timestamp_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_bucket</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'millisecond'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">storage_options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/filesystem.html#KafkaTimeFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaTimeFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#fsspec_kafka.KafkaFileSystem" title="fsspec_kafka.KafkaFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaFileSystem</span></code></a></p>
 <p>Kafka topics arranged by message timestamp, registered as <code class="docutils literal notranslate"><span class="pre">kafka+time</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">topic/YYYY/MM/DD/hh/mm/ss/mmm</span></code> nests UTC time buckets, and <code class="docutils literal notranslate"><span class="pre">topic/weeks/YYYY-Www</span></code>
@@ -1618,6 +1688,70 @@ commit retry. Delivery offsets do not mean publication has committed.</p>
 
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="fsspec_kafka.DEFAULT_VALUE_FORMATS">
+<span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_VALUE_FORMATS</span></span><a class="headerlink" href="#fsspec_kafka.DEFAULT_VALUE_FORMATS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">ValueFormatRegistry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">discover_entry_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_shared</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#ValueFormatRegistry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry" title="Link to this definition">¶</a></dt>
+<dd><p>Factories configure codecs once; existing filesystems retain selected codecs.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._native">
+<span class="sig-name descname"><span class="pre">_native</span></span><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._native" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._discover_entry_points">
+<span class="sig-name descname"><span class="pre">_discover_entry_points</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._discover_entry_points" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._entries">
+<span class="sig-name descname"><span class="pre">_entries</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._entries" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._lock">
+<span class="sig-name descname"><span class="pre">_lock</span></span><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._lock" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._loading">
+<span class="sig-name descname"><span class="pre">_loading</span></span><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._loading" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry.register">
+<span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factory</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#ValueFormatRegistry.register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry.register" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry._discover">
+<span class="sig-name descname"><span class="pre">_discover</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#ValueFormatRegistry._discover"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry._discover" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">avro_schema</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">avro_writers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#ValueFormatRegistry.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry.get" title="Link to this definition">¶</a></dt>
+<dd><p>Configure a retained codec. encode returns (row count, value) pairs;
+decode returns a StructArray and row counts for the input messages.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.ValueFormatRegistry.names">
+<span class="sig-name descname"><span class="pre">names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#ValueFormatRegistry.names"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.ValueFormatRegistry.names" title="Link to this definition">¶</a></dt>
+<dd><p>Installed format names, without loading entry points.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="fsspec_kafka.register_value_format">
+<span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">register_value_format</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factory</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/value_formats.html#register_value_format"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.register_value_format" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </section>
 </section>
 
@@ -1656,6 +1790,9 @@ commit retry. Delivery offsets do not mean publication has committed.</p>
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#submodules">Submodules</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#attributes">Attributes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#classes">Classes</a>
@@ -2034,6 +2171,42 @@ commit retry. Delivery offsets do not mean publication has committed.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.TransactionalProducer.__exit__">TransactionalProducer.__exit__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.DEFAULT_VALUE_FORMATS">DEFAULT_VALUE_FORMATS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.ValueFormatRegistry">ValueFormatRegistry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._native">ValueFormatRegistry._native</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._discover_entry_points">ValueFormatRegistry._discover_entry_points</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._entries">ValueFormatRegistry._entries</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._lock">ValueFormatRegistry._lock</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._loading">ValueFormatRegistry._loading</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.register">ValueFormatRegistry.register()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry._discover">ValueFormatRegistry._discover()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.get">ValueFormatRegistry.get()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.ValueFormatRegistry.names">ValueFormatRegistry.names()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.register_value_format">register_value_format()</a>
   </li>
 </ul>
 

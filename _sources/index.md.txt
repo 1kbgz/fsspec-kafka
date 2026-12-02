@@ -44,23 +44,24 @@ frame = pd.read_parquet("kafka://orders.parquet", storage_options=options)
 
 Storage options are librdkafka properties, except for these:
 
-| Option                      | Default         | Meaning                                                                 |
-| --------------------------- | --------------- | ----------------------------------------------------------------------- |
-| `timeout`                   | `10.0`          | Seconds to wait for broker requests                                     |
-| `window_size`               | `10000`         | Offsets per `kafka+offset` window                                       |
-| `time_bucket`               | `"millisecond"` | Deepest `kafka+time` level: `year` through `millisecond`                |
-| `list_format`               | `"arrow"`       | Extension used when listing message files                               |
-| `batch_size`                | `1024`          | Messages per Arrow record batch                                         |
-| `allow_admin`               | `False`         | Lets `mkdir` create topics and `rmdir` delete them                      |
-| `partitions`, `replication` | `-1`            | Settings for created topics; `-1` uses the broker default               |
-| `topic_config`              | `{}`            | Configuration for created topics                                        |
-| `value_format`              | `"binary"`      | `"json"`, `"avro"`, or `"confluent"` decodes values with `value_schema` |
-| `value_schema`              | `None`          | `pyarrow.Schema` or fsspec-data schema reference                        |
-| `flatten_value`             | `False`         | Puts JSON fields beside the message columns                             |
-| `key_column`                | `None`          | Input column for message keys when appending                            |
-| `partition_column`          | `None`          | Input column for partitions when appending                              |
-| `timestamp_column`          | `None`          | Input column for timestamps when appending                              |
-| `headers_column`            | `None`          | Input column for headers, a map, when appending                         |
+| Option                      | Default         | Meaning                                                                                 |
+| --------------------------- | --------------- | --------------------------------------------------------------------------------------- |
+| `timeout`                   | `10.0`          | Seconds to wait for broker requests                                                     |
+| `window_size`               | `10000`         | Offsets per `kafka+offset` window                                                       |
+| `time_bucket`               | `"millisecond"` | Deepest `kafka+time` level: `year` through `millisecond`                                |
+| `list_format`               | `"arrow"`       | Extension used when listing message files                                               |
+| `batch_size`                | `1024`          | Messages per Arrow record batch                                                         |
+| `allow_admin`               | `False`         | Lets `mkdir` create topics and `rmdir` delete them                                      |
+| `partitions`, `replication` | `-1`            | Settings for created topics; `-1` uses the broker default                               |
+| `topic_config`              | `{}`            | Configuration for created topics                                                        |
+| `value_format`              | `"binary"`      | Built-in or registered message value format; see [reference](docs/src/value-formats.md) |
+| `value_options`             | `{}`            | Format-specific options, including Arrow message limits                                 |
+| `value_schema`              | `None`          | `pyarrow.Schema` or fsspec-data schema reference                                        |
+| `flatten_value`             | `False`         | Puts decoded value fields beside the message columns                                    |
+| `key_column`                | `None`          | Input column for message keys when appending                                            |
+| `partition_column`          | `None`          | Input column for partitions when appending                                              |
+| `timestamp_column`          | `None`          | Input column for timestamps when appending                                              |
+| `headers_column`            | `None`          | Input column for headers, a map, when appending                                         |
 
 `isolation.level` defaults to `read_committed`: pending and aborted transactions are hidden. Set it to `read_uncommitted` to include them. Ordinary nontransactional messages remain visible.
 
@@ -88,7 +89,7 @@ require flattened values. Logical table-sink URLs reject registered encoding suf
 See the [codec registration guide](https://github.com/1kbgz/fsspec-data/blob/main/docs/how-to-register-codecs.md)
 to register an implementation or package entry point.
 
-Topics are append-only. Opening `topic.format`, or `topic/partition.format` in `kafka+offset`, with mode `"ab"` produces one message per row of the file when it closes. The mapped columns set the message fields, and the remaining columns are the value: a JSON object with `value_format="json"`, an Avro record with Avro values, otherwise a single binary or string column. CSV and JSON Lines columns are typed from `value_schema`.
+Topics are append-only. Opening `topic.format`, or `topic/partition.format` in `kafka+offset`, with mode `"ab"` produces messages when it closes. Binary, JSON, Avro, and Confluent formats produce one message per row. Arrow batches adjacent rows with matching message fields; see [how to use value formats](docs/src/how-to-use-value-formats.md). The mapped columns set the message fields, and the remaining columns are the value: a JSON object with `value_format="json"`, an Avro record with Avro values, an Arrow batch with `value_format="arrow"`, or a single binary or string column with `value_format="binary"`. CSV and JSON Lines columns are typed from `value_schema`.
 
 ```python
 fs = fsspec.filesystem("kafka", **options, value_format="json", value_schema=schema, key_column="order_id")
@@ -132,7 +133,7 @@ with fs.stream("orders", start="beginning") as stream:
         save(stream.positions)  # {partition: next offset}, to resume with start=positions
 ```
 
-From Rust, register the Kafka protocols with an fsspec-rs `FilesystemRegistry` and open URLs with the same storage options. `value_format` accepts only `binary` here, and `topic_config.<name>` keys set the configuration of created topics; construct `KafkaFs` with `KafkaFsOptions` for decoded values.
+From Rust, register the Kafka protocols with an fsspec-rs `FilesystemRegistry` and open URLs with the same storage options. `value_format` selects a registered codec, `value_schema` accepts serialized Rust Arrow schema JSON, and `topic_config.<name>` keys set the configuration of created topics. See the [value-format reference](docs/src/value-formats.md#registry) for codec registration and options.
 
 ```rust
 let mut registry = fsspec_rs::FilesystemRegistry::default();

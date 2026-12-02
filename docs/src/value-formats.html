@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Message value formats &#8212; fsspec-kafka v0.3.2</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../_static/documentation_options.js?v=71d9d8e6"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">fsspec-kafka v0.3.2</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/1kbgz/fsspec-kafka" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">fsspec-kafka v0.3.2</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_all/index.html">
+      <span class="fd-link-text">test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink/index.html">
+      <span class="fd-link-text">test_sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
+        <a class="fd-link" href="../../autoapi/fsspec_kafka/index.html">
+          <span class="fd-link-text">fsspec_kafka</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/data_registry/index.html">
+      <span class="fd-link-text">fsspec_kafka.data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/describe/index.html">
+      <span class="fd-link-text">fsspec_kafka.describe</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/filesystem/index.html">
+      <span class="fd-link-text">fsspec_kafka.filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/fsspec_kafka/index.html">
+      <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/sink/index.html">
+      <span class="fd-link-text">fsspec_kafka.sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/transaction/index.html">
+      <span class="fd-link-text">fsspec_kafka.transaction</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_brokers/index.html">
+      <span class="fd-link-text">test_brokers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_describe/index.html">
+      <span class="fd-link-text">test_describe</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_registry/index.html">
+      <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_filesystem/index.html">
+      <span class="fd-link-text">test_filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink_options/index.html">
+      <span class="fd-link-text">test_sink_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_transactions/index.html">
+      <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_data_registry/index.html">
+      <span class="fd-link-text">test_data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_storage_options/index.html">
+      <span class="fd-link-text">test_storage_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_transaction_options/index.html">
+      <span class="fd-link-text">test_transaction_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_records_conformance/index.html">
+      <span class="fd-link-text">test_records_conformance</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/1kbgz/fsspec-kafka" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#arrow-values">Arrow values</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#offsets-rows-and-tombstones">Offsets, rows, and tombstones</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#registry">Registry</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+      <div class="fd-prose">
+  <section class="tex2jax_ignore mathjax_ignore" id="message-value-formats">
+<h1>Message value formats<a class="headerlink" href="#message-value-formats" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">value_format</span></code> selects the encoding of Kafka message payloads. Filename extensions select the rendered file encoding through fsspec-data. For example, an Arrow message payload can be read as <code class="docutils literal notranslate"><span class="pre">orders.parquet</span></code>.</p>
+<p>The built-in value formats are <code class="docutils literal notranslate"><span class="pre">binary</span></code>, <code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">avro</span></code>, <code class="docutils literal notranslate"><span class="pre">confluent</span></code>, and <code class="docutils literal notranslate"><span class="pre">arrow</span></code>. Existing formats keep one row per message. Registered formats can declare support for multiple rows per message. <code class="docutils literal notranslate"><span class="pre">KafkaTableSink</span></code> continues to publish JSON values; this registry configures <code class="docutils literal notranslate"><span class="pre">KafkaFileSystem</span></code> reads, streams, and file appends.</p>
+<section id="arrow-values">
+<h2>Arrow values<a class="headerlink" href="#arrow-values" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">value_format=&quot;arrow&quot;</span></code> requires <code class="docutils literal notranslate"><span class="pre">value_schema</span></code>. Each non-null Kafka value is a self-contained Arrow IPC stream containing exactly one nonempty record batch. Readers reject schema mismatches, multiple batches, trailing bytes, and values exceeding their configured limits. Readers and writers must use compatible schemas and limits; schemas are not inferred from the first message.</p>
+<p><code class="docutils literal notranslate"><span class="pre">value_options</span></code> accepts:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_rows_per_message</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1024</span></code></p></td>
+<td><p>Maximum rows in an Arrow message value</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_message_bytes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1000000</span></code></p></td>
+<td><p>Uncompressed message budget, including an allowance for keys, headers, and Kafka framing on writes</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both options require positive integers. Unknown options fail. Appends combine adjacent rows only when their keys, partitions, timestamps, and headers match. Batches split further to fit the byte budget. A row that cannot fit, including its schema and envelope, fails conversion before producing any messages from that input file.</p>
+<p><code class="docutils literal notranslate"><span class="pre">max_message_bytes</span></code> does not query the broker. It must fit the producer’s <code class="docutils literal notranslate"><span class="pre">message.max.bytes</span></code> and the topic’s <code class="docutils literal notranslate"><span class="pre">max.message.bytes</span></code>; those limits remain independently enforced. The framing allowance is conservative. The limit bounds accepted message sizes, not temporary Arrow allocations or the existing file-write buffer.</p>
+</section>
+<section id="offsets-rows-and-tombstones">
+<h2>Offsets, rows, and tombstones<a class="headerlink" href="#offsets-rows-and-tombstones" title="Link to this heading">¶</a></h2>
+<p>Batched formats add a nullable unsigned <code class="docutils literal notranslate"><span class="pre">value_row</span></code> column. All rows from a message repeat its <code class="docutils literal notranslate"><span class="pre">partition</span></code>, <code class="docutils literal notranslate"><span class="pre">offset</span></code>, timestamp, key, and headers; <code class="docutils literal notranslate"><span class="pre">value_row</span></code> starts at zero for each message. A Kafka tombstone produces one null value row with a null <code class="docutils literal notranslate"><span class="pre">value_row</span></code>. An ordinary Arrow row containing null fields has a non-null <code class="docutils literal notranslate"><span class="pre">value_row</span></code>.</p>
+<p>Path offset ranges and stream positions continue to count Kafka messages. <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> limits input messages per read batch, so a returned batch can contain more rows. A stream returns complete messages and advances positions only after successful decoding. After a poll or decoding error, it must be reopened from its saved positions. Positions cannot resume partway through a message.</p>
+<p><code class="docutils literal notranslate"><span class="pre">flatten_value=True</span></code> expands value fields beside the message columns. Fields cannot collide with envelope names, including <code class="docutils literal notranslate"><span class="pre">value_row</span></code> for batched formats. Nested output preserves a null outer struct for tombstones.</p>
+</section>
+<section id="registry">
+<h2>Registry<a class="headerlink" href="#registry" title="Link to this heading">¶</a></h2>
+<p>Python exports <code class="docutils literal notranslate"><span class="pre">ValueFormatRegistry</span></code>, <code class="docutils literal notranslate"><span class="pre">DEFAULT_VALUE_FORMATS</span></code>, and <code class="docutils literal notranslate"><span class="pre">register_value_format(name,</span> <span class="pre">factory,</span> <span class="pre">replace=False)</span></code>. A local registry configures independent codecs; filesystems use the default registry. Names are trimmed, lowercased, and limited to ASCII letters, digits, hyphens, and underscores.</p>
+<p>Resolution order is explicit registrations, lazy entry points in <code class="docutils literal notranslate"><span class="pre">fsspec_kafka.value_formats</span></code>, then built-ins. Duplicate explicit registrations require <code class="docutils literal notranslate"><span class="pre">replace=True</span></code>. Duplicate entry points for a requested name, recursive imports, and failed imports raise errors. A failed provider does not fall back to a built-in. <code class="docutils literal notranslate"><span class="pre">names()</span></code> lists installed names without importing entry points. Existing filesystems and codec handles retain their configured implementations after replacement.</p>
+<p>Factories receive keyword arguments <code class="docutils literal notranslate"><span class="pre">schema</span></code>, <code class="docutils literal notranslate"><span class="pre">avro_schema</span></code>, <code class="docutils literal notranslate"><span class="pre">avro_writers</span></code>, <code class="docutils literal notranslate"><span class="pre">schema_id</span></code>, and <code class="docutils literal notranslate"><span class="pre">options</span></code>. They return an object with:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Member</p></th>
+<th class="head"><p>Contract</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">schema</span></code></p></td>
+<td><p>Stable <code class="docutils literal notranslate"><span class="pre">pyarrow.Schema</span></code> for value fields</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">batched</span></code></p></td>
+<td><p>Boolean indicating whether one message can contain multiple rows</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_message_bytes</span></code></p></td>
+<td><p>Positive integer message budget, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for broker-only limits</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">encode(batch,</span> <span class="pre">max_value_bytes)</span></code></p></td>
+<td><p>Ordered sequence of <code class="docutils literal notranslate"><span class="pre">(row_count,</span> <span class="pre">bytes_or_none)</span></code> pairs covering the input batch exactly</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">decode(values)</span></code></p></td>
+<td><p>One record batch per non-null input value, and <code class="docutils literal notranslate"><span class="pre">None</span></code> for each tombstone</p></td>
+</tr>
+</tbody>
+</table>
+<p>Unbatched codecs must return one row per message. Batched codecs must return positive row counts; tombstones always represent one row. Decoded schemas must match the declared fields. Filesystem appends pass only value columns to <code class="docutils literal notranslate"><span class="pre">encode</span></code>, removing configured key, partition, timestamp, and header columns. The byte budget passed to a codec already excludes the envelope allowance. Codec callbacks may be invoked concurrently; implementations are responsible for their own mutable state.</p>
+<p><code class="docutils literal notranslate"><span class="pre">registry.get(name,</span> <span class="pre">*,</span> <span class="pre">schema=None,</span> <span class="pre">avro_schema=None,</span> <span class="pre">avro_writers=(),</span> <span class="pre">schema_id=None,</span> <span class="pre">options=None)</span></code> configures a codec handle. Its <code class="docutils literal notranslate"><span class="pre">encode(batch,</span> <span class="pre">max_value_bytes)</span></code> returns <code class="docutils literal notranslate"><span class="pre">(row_count,</span> <span class="pre">bytes_or_none)</span></code> pairs. Its <code class="docutils literal notranslate"><span class="pre">decode(values)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">pyarrow.StructArray</span></code> plus row counts per input message. The filesystem adds envelope columns separately. Python batches cross the native boundary through the Arrow C data interface, preserving schema metadata.</p>
+<p>Rust exposes <code class="docutils literal notranslate"><span class="pre">ValueCodec</span></code>, <code class="docutils literal notranslate"><span class="pre">ValueCodecFactory</span></code>, <code class="docutils literal notranslate"><span class="pre">ValueCodecOptions</span></code>, and <code class="docutils literal notranslate"><span class="pre">ValueFormatRegistry</span></code>. <code class="docutils literal notranslate"><span class="pre">ValueFormat::from_name</span></code> resolves through <code class="docutils literal notranslate"><span class="pre">DEFAULT_VALUE_FORMATS</span></code>; <code class="docutils literal notranslate"><span class="pre">ValueFormat::registered</span></code> accepts a retained <code class="docutils literal notranslate"><span class="pre">Arc&lt;dyn</span> <span class="pre">ValueCodec&gt;</span></code> from a local registry. Legacy enum variants remain available. Rust decoders return <code class="docutils literal notranslate"><span class="pre">DecodedValues</span></code> containing a nullable struct array and counts per message; encoders return <code class="docutils literal notranslate"><span class="pre">EncodedValue</span></code> items. The filesystem validates counts, schemas, tombstones, and encoded size before using their output.</p>
+<p>The native filesystem factory accepts registered <code class="docutils literal notranslate"><span class="pre">value_format</span></code> names, <code class="docutils literal notranslate"><span class="pre">value_options</span></code> as a JSON object, and <code class="docutils literal notranslate"><span class="pre">value_schema</span></code> as serialized Rust Arrow <code class="docutils literal notranslate"><span class="pre">Schema</span></code> JSON. <code class="docutils literal notranslate"><span class="pre">avro_schema</span></code>, <code class="docutils literal notranslate"><span class="pre">avro_writers</span></code>, and <code class="docutils literal notranslate"><span class="pre">value_schema_id</span></code> configure Avro/Confluent formats. In Python wheels, libfsspec’s Kafka factory uses the extension’s value registry, including Python registrations and lazy entry points. Independently linked Rust copies have separate registries.</p>
+<p>See <a class="reference internal" href="how-to-use-value-formats.html"><span class="std std-doc">how to use Arrow values and register a codec</span></a>.</p>
+</section>
+</section>
+
+
+      </div>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the fsspec-kafka authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#arrow-values">Arrow values</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#offsets-rows-and-tombstones">Offsets, rows, and tombstones</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#registry">Registry</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/1kbgz/fsspec-kafka/edit/HEAD/docs/src/value-formats.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../_sources/docs/src/value-formats.md.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>

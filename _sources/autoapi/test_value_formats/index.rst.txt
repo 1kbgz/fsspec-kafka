@@ -1,0 +1,94 @@
+test_value_formats
+==================
+
+.. py:module:: test_value_formats
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_value_formats.SCHEMA
+   test_value_formats.BATCH
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   test_value_formats.DecimalCodec
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_value_formats.factory
+   test_value_formats.test_arrow_roundtrip_preserves_schema_metadata_and_tombstones
+   test_value_formats.test_custom_codec_registration_and_retained_handle
+   test_value_formats.test_entry_points_are_lazy_and_explicit_registration_wins
+   test_value_formats.test_duplicate_recursive_and_failed_entry_points
+   test_value_formats.test_filesystem_uses_registered_factory
+   test_value_formats.test_python_decoder_rejects_bad_cardinality
+   test_value_formats.test_arrow_options_are_checked_before_connecting
+   test_value_formats.test_arrow_requires_schema_and_reserves_value_row
+   test_value_formats.test_python_encoder_rejects_bad_counts_and_sizes
+   test_value_formats.test_native_filesystem_discovers_value_entrypoint
+   test_value_formats.test_unrelated_invalid_entrypoint_does_not_block_builtins
+
+
+Module Contents
+---------------
+
+.. py:data:: SCHEMA
+
+.. py:data:: BATCH
+
+.. py:class:: DecimalCodec
+
+   .. py:attribute:: schema
+
+
+   .. py:attribute:: batched
+      :value: False
+
+
+
+   .. py:attribute:: max_message_bytes
+      :value: 1024
+
+
+
+   .. py:method:: encode(batch, max_value_bytes)
+
+
+   .. py:method:: decode(values)
+
+
+.. py:function:: factory(**kwargs)
+
+.. py:function:: test_arrow_roundtrip_preserves_schema_metadata_and_tombstones()
+
+.. py:function:: test_custom_codec_registration_and_retained_handle()
+
+.. py:function:: test_entry_points_are_lazy_and_explicit_registration_wins(monkeypatch)
+
+.. py:function:: test_duplicate_recursive_and_failed_entry_points(monkeypatch)
+
+.. py:function:: test_filesystem_uses_registered_factory()
+
+.. py:function:: test_python_decoder_rejects_bad_cardinality(result)
+
+.. py:function:: test_arrow_options_are_checked_before_connecting(options)
+
+.. py:function:: test_arrow_requires_schema_and_reserves_value_row()
+
+.. py:function:: test_python_encoder_rejects_bad_counts_and_sizes(result)
+
+.. py:function:: test_native_filesystem_discovers_value_entrypoint(monkeypatch)
+
+.. py:function:: test_unrelated_invalid_entrypoint_does_not_block_builtins(monkeypatch)
+

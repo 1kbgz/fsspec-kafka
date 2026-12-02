@@ -16,6 +16,15 @@ Submodules
    /autoapi/fsspec_kafka/fsspec_kafka/index
    /autoapi/fsspec_kafka/sink/index
    /autoapi/fsspec_kafka/transaction/index
+   /autoapi/fsspec_kafka/value_formats/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_kafka.DEFAULT_VALUE_FORMATS
 
 
 Classes
@@ -38,6 +47,7 @@ Classes
    fsspec_kafka.ProducedOffset
    fsspec_kafka.ProducerMessage
    fsspec_kafka.TransactionalProducer
+   fsspec_kafka.ValueFormatRegistry
 
 
 Functions
@@ -49,6 +59,7 @@ Functions
    fsspec_kafka.librdkafka_version
    fsspec_kafka.linked_to_libfsspec
    fsspec_kafka.list_topics
+   fsspec_kafka.register_value_format
 
 
 Package Contents
@@ -168,7 +179,7 @@ Package Contents
    .. py:method:: __exit__(exc_type, exc_val, exc_tb)
 
 
-.. py:class:: KafkaFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`fsspec_kafka.describe.KafkaDataSource`
 
@@ -188,6 +199,11 @@ Package Contents
    Storage options other than the named arguments are librdkafka properties, for example
    ``fsspec.filesystem("kafka", **{"bootstrap.servers": "localhost:9092"})``. They can also
    come from fsspec configuration, such as ``FSSPEC_KAFKA='{"bootstrap.servers": "..."}'``.
+
+   ``value_format="arrow"`` batches adjacent rows with equal message fields.
+   ``value_options`` sets its ``max_rows_per_message`` and ``max_message_bytes`` limits.
+   Batched formats add ``value_row``; offsets and stream positions still count messages.
+   Registered formats use the same value pipeline.
 
    With ``value_format="json"``, values are JSON objects decoded with ``value_schema``.
    Decoded fields are nested in a ``value`` struct column, or placed beside the message
@@ -403,7 +419,7 @@ Package Contents
 
 
 
-.. py:class:: KafkaHistoryFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaHistoryFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 
@@ -452,7 +468,7 @@ Package Contents
 
 
 
-.. py:class:: KafkaRecordsFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaRecordsFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 
@@ -546,7 +562,7 @@ Package Contents
    .. py:method:: __exit__(exc_type, exc_val, exc_tb)
 
 
-.. py:class:: KafkaTimeFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaTimeFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 
@@ -865,4 +881,51 @@ Package Contents
 
    .. py:method:: __exit__(exc_type, exc, traceback) -> None
 
+
+.. py:data:: DEFAULT_VALUE_FORMATS
+
+.. py:class:: ValueFormatRegistry(*, discover_entry_points=True, _shared=False)
+
+   Factories configure codecs once; existing filesystems retain selected codecs.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:attribute:: _discover_entry_points
+      :value: True
+
+
+
+   .. py:attribute:: _entries
+      :value: None
+
+
+
+   .. py:attribute:: _lock
+
+
+   .. py:attribute:: _loading
+
+
+   .. py:method:: register(name, factory, *, replace=False)
+
+
+   .. py:method:: _discover(name)
+
+
+   .. py:method:: get(name, *, schema=None, avro_schema=None, avro_writers=(), schema_id=None, options=None)
+
+      Configure a retained codec. encode returns (row count, value) pairs;
+      decode returns a StructArray and row counts for the input messages.
+
+
+
+   .. py:method:: names()
+
+      Installed format names, without loading entry points.
+
+
+
+.. py:function:: register_value_format(name, factory, *, replace=False)
 

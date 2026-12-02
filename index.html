@@ -136,6 +136,11 @@
       <span class="fd-link-text">fsspec_kafka.transaction</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/fsspec_kafka/value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -167,6 +172,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_transactions/index.html">
       <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -324,29 +334,33 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">value_format</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;binary&quot;</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">&quot;json&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;avro&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;confluent&quot;</span></code> decodes values with <code class="docutils literal notranslate"><span class="pre">value_schema</span></code></p></td>
+<td><p>Built-in or registered message value format; see <a class="reference internal" href="docs/src/value-formats.html"><span class="std std-doc">reference</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">value_schema</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">value_options</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
+<td><p>Format-specific options, including Arrow message limits</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">value_schema</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">pyarrow.Schema</span></code> or fsspec-data schema reference</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flatten_value</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">flatten_value</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
-<td><p>Puts JSON fields beside the message columns</p></td>
+<td><p>Puts decoded value fields beside the message columns</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">key_column</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key_column</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Input column for message keys when appending</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition_column</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition_column</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Input column for partitions when appending</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timestamp_column</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">timestamp_column</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Input column for timestamps when appending</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">headers_column</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">headers_column</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
 <td><p>Input column for headers, a map, when appending</p></td>
 </tr>
@@ -372,7 +386,7 @@ appends; the existing message-column mapping still applies. CSV encodings omit h
 require flattened values. Logical table-sink URLs reject registered encoding suffixes.
 See the <a class="reference external" href="https://github.com/1kbgz/fsspec-data/blob/main/docs/how-to-register-codecs.md">codec registration guide</a>
 to register an implementation or package entry point.</p>
-<p>Topics are append-only. Opening <code class="docutils literal notranslate"><span class="pre">topic.format</span></code>, or <code class="docutils literal notranslate"><span class="pre">topic/partition.format</span></code> in <code class="docutils literal notranslate"><span class="pre">kafka+offset</span></code>, with mode <code class="docutils literal notranslate"><span class="pre">&quot;ab&quot;</span></code> produces one message per row of the file when it closes. The mapped columns set the message fields, and the remaining columns are the value: a JSON object with <code class="docutils literal notranslate"><span class="pre">value_format=&quot;json&quot;</span></code>, an Avro record with Avro values, otherwise a single binary or string column. CSV and JSON Lines columns are typed from <code class="docutils literal notranslate"><span class="pre">value_schema</span></code>.</p>
+<p>Topics are append-only. Opening <code class="docutils literal notranslate"><span class="pre">topic.format</span></code>, or <code class="docutils literal notranslate"><span class="pre">topic/partition.format</span></code> in <code class="docutils literal notranslate"><span class="pre">kafka+offset</span></code>, with mode <code class="docutils literal notranslate"><span class="pre">&quot;ab&quot;</span></code> produces messages when it closes. Binary, JSON, Avro, and Confluent formats produce one message per row. Arrow batches adjacent rows with matching message fields; see <a class="reference internal" href="docs/src/how-to-use-value-formats.html"><span class="std std-doc">how to use value formats</span></a>. The mapped columns set the message fields, and the remaining columns are the value: a JSON object with <code class="docutils literal notranslate"><span class="pre">value_format=&quot;json&quot;</span></code>, an Avro record with Avro values, an Arrow batch with <code class="docutils literal notranslate"><span class="pre">value_format=&quot;arrow&quot;</span></code>, or a single binary or string column with <code class="docutils literal notranslate"><span class="pre">value_format=&quot;binary&quot;</span></code>. CSV and JSON Lines columns are typed from <code class="docutils literal notranslate"><span class="pre">value_schema</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fs</span> <span class="o">=</span> <span class="n">fsspec</span><span class="o">.</span><span class="n">filesystem</span><span class="p">(</span><span class="s2">"kafka"</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">,</span> <span class="n">value_format</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">value_schema</span><span class="o">=</span><span class="n">schema</span><span class="p">,</span> <span class="n">key_column</span><span class="o">=</span><span class="s2">"order_id"</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">fs</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"orders.parquet"</span><span class="p">,</span> <span class="s2">"ab"</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
     <span class="n">frame</span><span class="o">.</span><span class="n">to_parquet</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
@@ -403,7 +417,7 @@ to register an implementation or package entry point.</p>
         <span class="n">save</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">positions</span><span class="p">)</span>  <span class="c1"># {partition: next offset}, to resume with start=positions</span>
 </pre></div>
 </div>
-<p>From Rust, register the Kafka protocols with an fsspec-rs <code class="docutils literal notranslate"><span class="pre">FilesystemRegistry</span></code> and open URLs with the same storage options. <code class="docutils literal notranslate"><span class="pre">value_format</span></code> accepts only <code class="docutils literal notranslate"><span class="pre">binary</span></code> here, and <code class="docutils literal notranslate"><span class="pre">topic_config.&lt;name&gt;</span></code> keys set the configuration of created topics; construct <code class="docutils literal notranslate"><span class="pre">KafkaFs</span></code> with <code class="docutils literal notranslate"><span class="pre">KafkaFsOptions</span></code> for decoded values.</p>
+<p>From Rust, register the Kafka protocols with an fsspec-rs <code class="docutils literal notranslate"><span class="pre">FilesystemRegistry</span></code> and open URLs with the same storage options. <code class="docutils literal notranslate"><span class="pre">value_format</span></code> selects a registered codec, <code class="docutils literal notranslate"><span class="pre">value_schema</span></code> accepts serialized Rust Arrow schema JSON, and <code class="docutils literal notranslate"><span class="pre">topic_config.&lt;name&gt;</span></code> keys set the configuration of created topics. See the <a class="reference internal" href="docs/src/value-formats.html#registry"><span class="std std-ref">value-format reference</span></a> for codec registration and options.</p>
 <div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">registry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fsspec_rs</span><span class="p">::</span><span class="n">FilesystemRegistry</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
 <span class="n">fsspec_kafka</span><span class="p">::</span><span class="n">register</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">registry</span><span class="p">);</span>
 <span class="kd">let</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[(</span><span class="s">"bootstrap.servers"</span><span class="p">.</span><span class="n">to_string</span><span class="p">(),</span><span class="w"> </span><span class="s">"localhost:9092"</span><span class="p">.</span><span class="n">to_string</span><span class="p">())].</span><span class="n">into</span><span class="p">();</span>

@@ -25,6 +25,7 @@ Functions
    test_registry.lib
    test_registry.test_kafka_is_registered_in_the_shared_registry
    test_registry.test_libfsspec_opens_kafka_urls
+   test_registry.test_shared_filesystem_factory_uses_python_value_registry
 
 
 Module Contents
@@ -48,4 +49,6 @@ Module Contents
 .. py:function:: test_kafka_is_registered_in_the_shared_registry()
 
 .. py:function:: test_libfsspec_opens_kafka_urls(lib)
+
+.. py:function:: test_shared_filesystem_factory_uses_python_value_registry(lib)
 

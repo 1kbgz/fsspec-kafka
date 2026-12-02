@@ -541,6 +541,11 @@ window.runMermaid = runMermaid;</script>
       <span class="fd-link-text">fsspec_kafka.transaction</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -572,6 +577,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_transactions/index.html">
       <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -675,6 +685,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``fsspec.filesystem("kafka", **{"bootstrap.servers": "localhost:9092"})``. They can also</span>
 <span class="sd">    come from fsspec configuration, such as ``FSSPEC_KAFKA='{"bootstrap.servers": "..."}'``.</span>
 
+<span class="sd">    ``value_format="arrow"`` batches adjacent rows with equal message fields.</span>
+<span class="sd">    ``value_options`` sets its ``max_rows_per_message`` and ``max_message_bytes`` limits.</span>
+<span class="sd">    Batched formats add ``value_row``; offsets and stream positions still count messages.</span>
+<span class="sd">    Registered formats use the same value pipeline.</span>
+
 <span class="sd">    With ``value_format="json"``, values are JSON objects decoded with ``value_schema``.</span>
 <span class="sd">    Decoded fields are nested in a ``value`` struct column, or placed beside the message</span>
 <span class="sd">    columns with ``flatten_value=True``. ``value_format="confluent"`` reads JSON in Confluent</span>
@@ -708,6 +723,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">replication</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">topic_config</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">value_format</span><span class="o">=</span><span class="s2">"binary"</span><span class="p">,</span>
+        <span class="n">value_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">value_schema</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">flatten_value</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="n">key_column</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -731,6 +747,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">replication</span><span class="o">=</span><span class="n">replication</span><span class="p">,</span>
             <span class="n">topic_config</span><span class="o">=</span><span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">_property</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="n">topic_config</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
             <span class="n">value_format</span><span class="o">=</span><span class="n">value_format</span><span class="p">,</span>
+            <span class="n">value_options</span><span class="o">=</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value_options</span> <span class="ow">or</span> <span class="p">{}),</span>
             <span class="o">**</span><span class="n">_value_schema</span><span class="p">(</span><span class="n">value_format</span><span class="p">,</span> <span class="n">value_schema</span><span class="p">),</span>
             <span class="n">flatten_value</span><span class="o">=</span><span class="n">flatten_value</span><span class="p">,</span>
             <span class="n">key_column</span><span class="o">=</span><span class="n">key_column</span><span class="p">,</span>

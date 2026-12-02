@@ -47,6 +47,9 @@ Functions
    test_filesystem.test_files_support_raw_io
    test_filesystem.test_streams_follow_new_messages_and_resume
    test_filesystem.test_data_views_render_every_protocol
+   test_filesystem.test_arrow_values_batch_rows_and_resume_by_message
+   test_filesystem.test_oversized_arrow_row_is_rejected_before_producing
+   test_filesystem.test_registered_python_value_codec_roundtrip
 
 
 Module Contents
@@ -116,4 +119,10 @@ Module Contents
 .. py:function:: test_streams_follow_new_messages_and_resume(options, topic)
 
 .. py:function:: test_data_views_render_every_protocol(options, topic)
+
+.. py:function:: test_arrow_values_batch_rows_and_resume_by_message(options, empty_topic)
+
+.. py:function:: test_oversized_arrow_row_is_rejected_before_producing(options, empty_topic)
+
+.. py:function:: test_registered_python_value_codec_roundtrip(options, empty_topic)
 
