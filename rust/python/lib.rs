@@ -5,6 +5,7 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 
 mod fs;
+mod ingestion;
 mod registry;
 mod sink;
 mod transaction;
@@ -33,6 +34,7 @@ fn list_topics(py: Python, config: HashMap<String, String>, timeout: f64) -> PyR
 #[pymodule]
 fn fsspec_kafka(m: &Bound<PyModule>) -> PyResult<()> {
     value::register(m)?;
+    m.add_class::<ingestion::PyIngestor>()?;
     registry::register(m.py())?;
     m.add_class::<transaction::PyTransactionalProducer>()?;
     m.add_class::<sink::PyKafkaSink>()?;
