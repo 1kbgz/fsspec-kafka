@@ -1,0 +1,35 @@
+test_ingestion
+==============
+
+.. py:module:: test_ingestion
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_ingestion.BOOTSTRAP
+   test_ingestion.pytestmark
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_ingestion.publish
+   test_ingestion.test_original_messages_resume_independently_per_partition
+
+
+Module Contents
+---------------
+
+.. py:data:: BOOTSTRAP
+
+.. py:data:: pytestmark
+
+.. py:function:: publish(ingestor, count)
+
+.. py:function:: test_original_messages_resume_independently_per_partition(tmp_path)
+

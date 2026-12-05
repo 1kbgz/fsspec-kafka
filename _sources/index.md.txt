@@ -20,6 +20,8 @@ Kafka topics and partitions through fsspec
 
 ## Overview
 
+`KafkaIngestor` archives original messages into resumable manifest-published Parquet tables. See the [ingestion reference](docs/src/ingestion.md) for the API, archive schema and recovery limits.
+
 `fsspec-kafka` registers Kafka with fsspec. Topics are directories, and messages read as Arrow, Parquet, CSV, or JSON Lines. Each protocol arranges a topic's messages in one way:
 
 | Protocol                      | Layout                                              | Contents                                          |

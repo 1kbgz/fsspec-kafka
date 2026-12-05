@@ -128,6 +128,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="ingestion/index.html">
+      <span class="fd-link-text">fsspec_kafka.ingestion</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="sink/index.html">
       <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
@@ -158,6 +163,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_ingestion/index.html">
+      <span class="fd-link-text">test_ingestion</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -412,6 +422,63 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_kafka.list_topics">list_topics()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.IngestOptions">IngestOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.batch_size">IngestOptions.batch_size</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_batch_bytes">IngestOptions.max_batch_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.target_part_bytes">IngestOptions.target_part_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.memory_limit">IngestOptions.memory_limit</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_manifest_bytes">IngestOptions.max_manifest_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_history_reads">IngestOptions.max_history_reads</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions._limits">IngestOptions._limits()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.KafkaIngestor">KafkaIngestor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor._native">KafkaIngestor._native</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.next_offset">KafkaIngestor.next_offset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.closed">KafkaIngestor.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.recovery_token">KafkaIngestor.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.poll">KafkaIngestor.poll()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.resolve">KafkaIngestor.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.finish">KafkaIngestor.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.close">KafkaIngestor.close()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.__enter__">KafkaIngestor.__enter__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.__exit__">KafkaIngestor.__exit__()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_kafka.KafkaBatchReceipt">KafkaBatchReceipt</a>
@@ -670,6 +737,7 @@
 <li class="toctree-l1"><a class="reference internal" href="describe/index.html">fsspec_kafka.describe</a></li>
 <li class="toctree-l1"><a class="reference internal" href="filesystem/index.html">fsspec_kafka.filesystem</a></li>
 <li class="toctree-l1"><a class="reference internal" href="fsspec_kafka/index.html">fsspec_kafka.fsspec_kafka</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ingestion/index.html">fsspec_kafka.ingestion</a></li>
 <li class="toctree-l1"><a class="reference internal" href="sink/index.html">fsspec_kafka.sink</a></li>
 <li class="toctree-l1"><a class="reference internal" href="transaction/index.html">fsspec_kafka.transaction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="value_formats/index.html">fsspec_kafka.value_formats</a></li>
@@ -707,6 +775,12 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.KafkaTimeFileSystem" title="fsspec_kafka.KafkaTimeFileSystem"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaTimeFileSystem</span></code></a></p></td>
 <td><p>Kafka topics arranged by message timestamp, registered as <code class="docutils literal notranslate"><span class="pre">kafka+time</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.IngestOptions" title="fsspec_kafka.IngestOptions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IngestOptions</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.KafkaIngestor" title="fsspec_kafka.KafkaIngestor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaIngestor</span></code></a></p></td>
+<td><p>One Kafka partition and one destination table, resumed from committed data.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.KafkaBatchReceipt" title="fsspec_kafka.KafkaBatchReceipt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KafkaBatchReceipt</span></code></a></p></td>
 <td><p></p></td>
@@ -1358,6 +1432,109 @@ storing this instance.</p></li>
 <dd></dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">IngestOptions</span></span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#IngestOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.IngestOptions" title="Link to this definition">¶</a></dt>
+<dd><dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.batch_size">
+<span class="sig-name descname"><span class="pre">batch_size</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1024</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.batch_size" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.max_batch_bytes">
+<span class="sig-name descname"><span class="pre">max_batch_bytes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8388608</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.max_batch_bytes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.target_part_bytes">
+<span class="sig-name descname"><span class="pre">target_part_bytes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8388608</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.target_part_bytes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.memory_limit">
+<span class="sig-name descname"><span class="pre">memory_limit</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">67108864</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.memory_limit" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.max_manifest_bytes">
+<span class="sig-name descname"><span class="pre">max_manifest_bytes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8388608</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.max_manifest_bytes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions.max_history_reads">
+<span class="sig-name descname"><span class="pre">max_history_reads</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">256</span></em><a class="headerlink" href="#fsspec_kafka.IngestOptions.max_history_reads" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.IngestOptions._limits">
+<span class="sig-name descname"><span class="pre">_limits</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#IngestOptions._limits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.IngestOptions._limits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaIngestor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">partition</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor" title="Link to this definition">¶</a></dt>
+<dd><p>One Kafka partition and one destination table, resumed from committed data.</p>
+<p>source_id identifies the cluster/topic incarnation. Change it when replacing
+either; it is stored with the table and must not contain credentials.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor._native">
+<span class="sig-name descname"><span class="pre">_native</span></span><a class="headerlink" href="#fsspec_kafka.KafkaIngestor._native" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.next_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">next_offset</span></span><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.next_offset" title="Link to this definition">¶</a></dt>
+<dd><p>Durable next Kafka offset; publication progress counts table rows.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.closed">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">closed</span></span><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.closed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.recovery_token">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">recovery_token</span></span><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.recovery_token" title="Link to this definition">¶</a></dt>
+<dd><p>Current fsspec-data publication token, without credentials.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.poll">
+<span class="sig-name descname"><span class="pre">poll</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.2</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.poll"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.poll" title="Link to this definition">¶</a></dt>
+<dd><p>Publish one complete batch, or return None after an idle poll.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.resolve" title="Link to this definition">¶</a></dt>
+<dd><p>Observe or retry the same uncertain publication before consuming more.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.finish">
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.finish"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.finish" title="Link to this definition">¶</a></dt>
+<dd><p>Publish completion explicitly; close does not complete the table.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.close"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.close" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.__enter__">
+<span class="sig-name descname"><span class="pre">__enter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.__enter__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.__enter__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.KafkaIngestor.__exit__">
+<span class="sig-name descname"><span class="pre">__exit__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exc_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exc_value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">traceback</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_kafka/ingestion.html#KafkaIngestor.__exit__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaIngestor.__exit__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="fsspec_kafka.KafkaBatchReceipt">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">KafkaBatchReceipt</span></span><a class="reference internal" href="../../_modules/fsspec_kafka/sink.html#KafkaBatchReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_kafka.KafkaBatchReceipt" title="Link to this definition">¶</a></dt>
 <dd><dl class="py attribute">
@@ -1976,6 +2153,63 @@ decode returns a StructArray and row counts for the input messages.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_kafka.list_topics">list_topics()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.IngestOptions">IngestOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.batch_size">IngestOptions.batch_size</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_batch_bytes">IngestOptions.max_batch_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.target_part_bytes">IngestOptions.target_part_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.memory_limit">IngestOptions.memory_limit</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_manifest_bytes">IngestOptions.max_manifest_bytes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions.max_history_reads">IngestOptions.max_history_reads</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.IngestOptions._limits">IngestOptions._limits()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.KafkaIngestor">KafkaIngestor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor._native">KafkaIngestor._native</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.next_offset">KafkaIngestor.next_offset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.closed">KafkaIngestor.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.recovery_token">KafkaIngestor.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.poll">KafkaIngestor.poll()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.resolve">KafkaIngestor.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.finish">KafkaIngestor.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.close">KafkaIngestor.close()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.__enter__">KafkaIngestor.__enter__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.KafkaIngestor.__exit__">KafkaIngestor.__exit__()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_kafka.KafkaBatchReceipt">KafkaBatchReceipt</a>

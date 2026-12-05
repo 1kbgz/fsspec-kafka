@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="fsspec_kafka.sink" href="../sink/index.html" />
+    <link rel="next" title="fsspec_kafka.ingestion" href="../ingestion/index.html" />
     <link rel="prev" title="fsspec_kafka.filesystem" href="../filesystem/index.html" />
     <script>
       (function () {
@@ -128,6 +128,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../ingestion/index.html">
+      <span class="fd-link-text">fsspec_kafka.ingestion</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../sink/index.html">
       <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
@@ -158,6 +163,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_ingestion/index.html">
+      <span class="fd-link-text">test_ingestion</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -407,6 +417,30 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.NativeValueFormatRegistry.get">NativeValueFormatRegistry.get()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor">RustKafkaIngestor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.next_offset">RustKafkaIngestor.next_offset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.closed">RustKafkaIngestor.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.recovery_token">RustKafkaIngestor.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.poll">RustKafkaIngestor.poll()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.resolve">RustKafkaIngestor.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.finish">RustKafkaIngestor.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.close">RustKafkaIngestor.close()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -455,6 +489,9 @@
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.NativeValueFormatRegistry" title="fsspec_kafka.fsspec_kafka.NativeValueFormatRegistry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NativeValueFormatRegistry</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor" title="fsspec_kafka.fsspec_kafka.RustKafkaIngestor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RustKafkaIngestor</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -771,6 +808,46 @@
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_kafka.fsspec_kafka.</span></span><span class="sig-name descname"><span class="pre">RustKafkaIngestor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor" title="Link to this definition">¶</a></dt>
+<dd><dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.next_offset">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">next_offset</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.next_offset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.closed">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">closed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.closed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.recovery_token">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">recovery_token</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.recovery_token" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.poll">
+<span class="sig-name descname"><span class="pre">poll</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.poll" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">retry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.resolve" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.finish">
+<span class="sig-name descname"><span class="pre">finish</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.finish" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="fsspec_kafka.fsspec_kafka.RustKafkaIngestor.close">
+<span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.close" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
@@ -784,10 +861,10 @@
       <span class="fd-pagination-title">fsspec_kafka.filesystem</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../sink/index.html" title="Next: fsspec_kafka.sink">
+  <a class="fd-pagination-card fd-pagination-next" href="../ingestion/index.html" title="Next: fsspec_kafka.ingestion">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">fsspec_kafka.sink</span>
+      <span class="fd-pagination-title">fsspec_kafka.ingestion</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -989,6 +1066,30 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_kafka.fsspec_kafka.NativeValueFormatRegistry.get">NativeValueFormatRegistry.get()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor">RustKafkaIngestor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.next_offset">RustKafkaIngestor.next_offset</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.closed">RustKafkaIngestor.closed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.recovery_token">RustKafkaIngestor.recovery_token</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.poll">RustKafkaIngestor.poll()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.resolve">RustKafkaIngestor.resolve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.finish">RustKafkaIngestor.finish()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#fsspec_kafka.fsspec_kafka.RustKafkaIngestor.close">RustKafkaIngestor.close()</a>
   </li>
 </ul>
 

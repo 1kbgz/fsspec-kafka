@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Kafka ingestion reference &#8212; fsspec-kafka v0.3.2</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../_static/documentation_options.js?v=71d9d8e6"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">fsspec-kafka v0.3.2</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/1kbgz/fsspec-kafka" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">fsspec-kafka v0.3.2</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_all/index.html">
+      <span class="fd-link-text">test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink/index.html">
+      <span class="fd-link-text">test_sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
+        <a class="fd-link" href="../../autoapi/fsspec_kafka/index.html">
+          <span class="fd-link-text">fsspec_kafka</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/data_registry/index.html">
+      <span class="fd-link-text">fsspec_kafka.data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/describe/index.html">
+      <span class="fd-link-text">fsspec_kafka.describe</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/filesystem/index.html">
+      <span class="fd-link-text">fsspec_kafka.filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/fsspec_kafka/index.html">
+      <span class="fd-link-text">fsspec_kafka.fsspec_kafka</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/ingestion/index.html">
+      <span class="fd-link-text">fsspec_kafka.ingestion</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/sink/index.html">
+      <span class="fd-link-text">fsspec_kafka.sink</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/transaction/index.html">
+      <span class="fd-link-text">fsspec_kafka.transaction</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/value_formats/index.html">
+      <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_brokers/index.html">
+      <span class="fd-link-text">test_brokers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_describe/index.html">
+      <span class="fd-link-text">test_describe</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_registry/index.html">
+      <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_ingestion/index.html">
+      <span class="fd-link-text">test_ingestion</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_filesystem/index.html">
+      <span class="fd-link-text">test_filesystem</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_sink_options/index.html">
+      <span class="fd-link-text">test_sink_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_transactions/index.html">
+      <span class="fd-link-text">test_transactions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_value_formats/index.html">
+      <span class="fd-link-text">test_value_formats</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_data_registry/index.html">
+      <span class="fd-link-text">test_data_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_storage_options/index.html">
+      <span class="fd-link-text">test_storage_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_transaction_options/index.html">
+      <span class="fd-link-text">test_transaction_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_records_conformance/index.html">
+      <span class="fd-link-text">test_records_conformance</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/1kbgz/fsspec-kafka" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#construction">Construction</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#methods-and-progress">Methods and progress</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#archive-schema">Archive schema</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#recovery-and-errors">Recovery and errors</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#limits">Limits</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+      <div class="fd-prose">
+  <section class="tex2jax_ignore mathjax_ignore" id="kafka-ingestion-reference">
+<h1>Kafka ingestion reference<a class="headerlink" href="#kafka-ingestion-reference" title="Link to this heading">¶</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">KafkaIngestor</span></code> archives original Kafka messages in a manifest-published Parquet table using released fsspec-data APIs. Each instance reads one partition into one destination. Commits across partitions are independent.</p>
+<section id="construction">
+<h2>Construction<a class="headerlink" href="#construction" title="Link to this heading">¶</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">IngestOptions</span><span class="p">,</span> <span class="n">KafkaIngestor</span>
+
+<span class="k">with</span> <span class="n">KafkaIngestor</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"bootstrap.servers"</span><span class="p">:</span> <span class="s2">"rp:9092"</span><span class="p">},</span>
+    <span class="s2">"orders"</span><span class="p">,</span>
+    <span class="mi">0</span><span class="p">,</span>
+    <span class="s2">"/archive/orders/0"</span><span class="p">,</span>
+    <span class="n">source_id</span><span class="o">=</span><span class="s2">"production-orders-v1"</span><span class="p">,</span>
+    <span class="n">options</span><span class="o">=</span><span class="n">IngestOptions</span><span class="p">(</span><span class="n">batch_size</span><span class="o">=</span><span class="mi">1024</span><span class="p">),</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">ingestor</span><span class="p">:</span>
+    <span class="n">receipt</span> <span class="o">=</span> <span class="n">ingestor</span><span class="o">.</span><span class="n">poll</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The destination is a native fsspec-rs URL, such as a local path or S3 URL. <code class="docutils literal notranslate"><span class="pre">storage_options</span></code> configures that destination. Publication requires durable, atomic create-if-absent and consistent reads. Support for conditional operations does not certify a particular remote store.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source_id</span></code> is a caller-managed, non-secret identifier for the cluster and topic incarnation. It must change when either is replaced. Broker addresses and credentials are not stored in manifests. The ingestor does not detect topic recreation automatically. Consumer isolation settings must remain consistent across restarts. The default is <code class="docutils literal notranslate"><span class="pre">read_committed</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">start_offset</span></code> defaults to the current low watermark for a new table. Construction publishes an empty initial manifest with that starting offset. Reopening uses the saved offset, even if no messages have been published. An explicit <code class="docutils literal notranslate"><span class="pre">start_offset</span></code> on reopening must equal the original starting offset.</p>
+<p>The destination is owned by the ingestor. External appends, replacements, reordering and compaction are unsupported. Concurrent attempts can race to publish a generation, but only one can win. A losing writer must reopen before consuming more messages.</p>
+</section>
+<section id="methods-and-progress">
+<h2>Methods and progress<a class="headerlink" href="#methods-and-progress" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Method or property</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">poll(timeout=0.2)</span></code></p></td>
+<td><p>Publishes one batch and returns a receipt, or returns <code class="docutils literal notranslate"><span class="pre">None</span></code> after an idle poll.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">next_offset</span></code></p></td>
+<td><p>The durable next Kafka offset. It advances only after successful publication.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">recovery_token</span></code></p></td>
+<td><p>The current fsspec-data publication token as a dictionary, without credentials.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resolve(retry=False)</span></code></p></td>
+<td><p>Observes the pending publication. With <code class="docutils literal notranslate"><span class="pre">retry=True</span></code>, retries that same attempt.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">finish()</span></code></p></td>
+<td><p>Publishes completion and returns a receipt. A completed table cannot be reopened for ingestion.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">close()</span></code></p></td>
+<td><p>Stops consumption without completing the table. An unresolved publication may still need recovery.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">closed</span></code></p></td>
+<td><p>Whether the consumer has been closed.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A receipt contains <code class="docutils literal notranslate"><span class="pre">next_offset</span></code> and the fsspec-data <code class="docutils literal notranslate"><span class="pre">publication</span></code> receipt. Publication progress counts archived rows. Kafka offsets may contain gaps, so row counts and offsets are independent.</p>
+<p>The context manager closes on exit. It does not mark a table complete. Idle polls also leave the table open. No consumer-group offsets are committed.</p>
+</section>
+<section id="archive-schema">
+<h2>Archive schema<a class="headerlink" href="#archive-schema" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Arrow type</p></th>
+<th class="head"><p>Nullable</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">topic</span></code></p></td>
+<td><p>Utf8</p></td>
+<td><p>No</p></td>
+<td><p>Source topic</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition</span></code></p></td>
+<td><p>Int32</p></td>
+<td><p>No</p></td>
+<td><p>Source partition</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">offset</span></code></p></td>
+<td><p>Int64</p></td>
+<td><p>No</p></td>
+<td><p>Original message offset</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timestamp_ms</span></code></p></td>
+<td><p>Int64</p></td>
+<td><p>Yes</p></td>
+<td><p>Original timestamp in milliseconds</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p>Binary</p></td>
+<td><p>Yes</p></td>
+<td><p>Original key bytes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">value</span></code></p></td>
+<td><p>Binary</p></td>
+<td><p>Yes</p></td>
+<td><p>Original value bytes, including null tombstones</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">headers_json</span></code></p></td>
+<td><p>Utf8</p></td>
+<td><p>No</p></td>
+<td><p>Ordered JSON pairs of header name and nullable byte array</p></td>
+</tr>
+</tbody>
+</table>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">[[&quot;x&quot;,</span> <span class="pre">null],</span> <span class="pre">[&quot;x&quot;,</span> <span class="pre">[]],</span> <span class="pre">[&quot;x&quot;,</span> <span class="pre">[255]]]</span></code> preserves duplicate header names, order, null values, empty values and arbitrary bytes. Value formats are not decoded. Archive columns use primitive Arrow types supported by the released manifest writer.</p>
+<p>Readers use <code class="docutils literal notranslate"><span class="pre">fsspec_data.ManifestTable(destination).snapshot().scan()</span></code>. They read only published parts. Source identity and the initial offset are stored in the manifest’s <code class="docutils literal notranslate"><span class="pre">partition_values[&quot;fsspec_kafka_ingestion&quot;]</span></code> field.</p>
+</section>
+<section id="recovery-and-errors">
+<h2>Recovery and errors<a class="headerlink" href="#recovery-and-errors" title="Link to this heading">¶</a></h2>
+<p>Restart discovers the latest manifest and checksum-verifies its final Parquet part. The last archived offset plus one is the next position. There is no separate checkpoint file or directory listing. Parts from failed writes remain invisible and are eligible for fsspec-data orphan cleanup.</p>
+<p>An uncertain publication returns an error with <code class="docutils literal notranslate"><span class="pre">kind</span> <span class="pre">==</span> <span class="pre">&quot;unknown_outcome&quot;</span></code> and blocks further polling. <code class="docutils literal notranslate"><span class="pre">resolve()</span></code> checks that attempt; <code class="docutils literal notranslate"><span class="pre">resolve(retry=True)</span></code> may resend it. Reopening also resumes from the latest visible manifest. If an earlier request arrives late, conditional generation publication prevents it and a replacement writer from both publishing the same batch.</p>
+<p>Other failures require reopening from committed progress. Source identity mismatch, a replaced/completed table, or a regressed high watermark returns <code class="docutils literal notranslate"><span class="pre">conflict</span></code>. A low watermark beyond the saved offset returns <code class="docutils literal notranslate"><span class="pre">gap</span></code>. Corrupt checkpoint data returns <code class="docutils literal notranslate"><span class="pre">corrupt</span></code>. The implementation never clamps a saved offset to the broker’s available range. Messages already removed by retention or compaction cannot be recovered, and gaps within Kafka’s available offset range are accepted.</p>
+</section>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">IngestOptions</span></code> field</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Bound</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
+<td><p>1024</p></td>
+<td><p>Messages per poll</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_batch_bytes</span></code></p></td>
+<td><p>8 MiB</p></td>
+<td><p>Raw key, value and header bytes, plus 64 bytes per message</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">target_part_bytes</span></code></p></td>
+<td><p>8 MiB</p></td>
+<td><p>Target encoded Parquet part size</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory_limit</span></code></p></td>
+<td><p>64 MiB</p></td>
+<td><p>Writer input/output and estimated Parquet memory; also the encoded checkpoint part read limit</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_manifest_bytes</span></code></p></td>
+<td><p>8 MiB</p></td>
+<td><p>Encoded manifest size</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_history_reads</span></code></p></td>
+<td><p>256</p></td>
+<td><p>Manifest discovery and receipt-history read budget</p></td>
+</tr>
+</tbody>
+</table>
+<p>An oversized message fails before publication. One consumed message may be retained for the next batch when it would exceed the current byte limit. Broker buffers, JSON expansion and internal codec allocations are not a hard process-memory cap.</p>
+<p>This version is bounded by retained manifest history and manifest size. The released writer searches receipt history for idempotency keys, so a long-running archive eventually reaches the history budget even with small batches. A larger explicit budget permits more generations at greater lookup cost. This API does not yet provide an unbounded ingestion service.</p>
+<p>The Rust API exposes the same operations through <code class="docutils literal notranslate"><span class="pre">PartitionIngestor::open</span></code>, <code class="docutils literal notranslate"><span class="pre">IngestOptions</span></code> and <code class="docutils literal notranslate"><span class="pre">IngestReceipt</span></code>, accepting a <code class="docutils literal notranslate"><span class="pre">KafkaBackend</span></code> and destination <code class="docutils literal notranslate"><span class="pre">SharedFileSystem</span></code>.</p>
+</section>
+</section>
+
+
+      </div>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the fsspec-kafka authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#construction">Construction</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#methods-and-progress">Methods and progress</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#archive-schema">Archive schema</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#recovery-and-errors">Recovery and errors</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#limits">Limits</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/1kbgz/fsspec-kafka/edit/HEAD/docs/src/ingestion.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../_sources/docs/src/ingestion.md.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>

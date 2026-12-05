@@ -14,6 +14,7 @@ Submodules
    /autoapi/fsspec_kafka/describe/index
    /autoapi/fsspec_kafka/filesystem/index
    /autoapi/fsspec_kafka/fsspec_kafka/index
+   /autoapi/fsspec_kafka/ingestion/index
    /autoapi/fsspec_kafka/sink/index
    /autoapi/fsspec_kafka/transaction/index
    /autoapi/fsspec_kafka/value_formats/index
@@ -38,6 +39,8 @@ Classes
    fsspec_kafka.KafkaRecordsFileSystem
    fsspec_kafka.KafkaStream
    fsspec_kafka.KafkaTimeFileSystem
+   fsspec_kafka.IngestOptions
+   fsspec_kafka.KafkaIngestor
    fsspec_kafka.KafkaBatchReceipt
    fsspec_kafka.KafkaPublicationReceipt
    fsspec_kafka.KafkaRecoveryToken
@@ -624,6 +627,98 @@ Package Contents
 .. py:function:: linked_to_libfsspec() -> bool
 
 .. py:function:: list_topics(config: dict[str, str], timeout: float = 10.0) -> list[str]
+
+.. py:class:: IngestOptions
+
+   .. py:attribute:: batch_size
+      :type:  int
+      :value: 1024
+
+
+
+   .. py:attribute:: max_batch_bytes
+      :type:  int
+      :value: 8388608
+
+
+
+   .. py:attribute:: target_part_bytes
+      :type:  int
+      :value: 8388608
+
+
+
+   .. py:attribute:: memory_limit
+      :type:  int
+      :value: 67108864
+
+
+
+   .. py:attribute:: max_manifest_bytes
+      :type:  int
+      :value: 8388608
+
+
+
+   .. py:attribute:: max_history_reads
+      :type:  int
+      :value: 256
+
+
+
+   .. py:method:: _limits()
+
+
+.. py:class:: KafkaIngestor(config, topic, partition, destination, *, source_id, start_offset=None, storage_options=None, options=None, timeout=10.0)
+
+   One Kafka partition and one destination table, resumed from committed data.
+
+   source_id identifies the cluster/topic incarnation. Change it when replacing
+   either; it is stored with the table and must not contain credentials.
+
+
+   .. py:attribute:: _native
+
+
+   .. py:property:: next_offset
+
+      Durable next Kafka offset; publication progress counts table rows.
+
+
+   .. py:property:: closed
+
+
+   .. py:property:: recovery_token
+
+      Current fsspec-data publication token, without credentials.
+
+
+   .. py:method:: poll(timeout=0.2)
+
+      Publish one complete batch, or return None after an idle poll.
+
+
+
+   .. py:method:: resolve(*, retry=False)
+
+      Observe or retry the same uncertain publication before consuming more.
+
+
+
+   .. py:method:: finish()
+
+      Publish completion explicitly; close does not complete the table.
+
+
+
+   .. py:method:: close()
+
+
+   .. py:method:: __enter__()
+
+
+   .. py:method:: __exit__(exc_type, exc_value, traceback)
+
 
 .. py:class:: KafkaBatchReceipt
 

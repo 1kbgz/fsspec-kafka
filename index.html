@@ -127,6 +127,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/fsspec_kafka/ingestion/index.html">
+      <span class="fd-link-text">fsspec_kafka.ingestion</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/fsspec_kafka/sink/index.html">
       <span class="fd-link-text">fsspec_kafka.sink</span>
     </a>
@@ -157,6 +162,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_ingestion/index.html">
+      <span class="fd-link-text">test_ingestion</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -253,6 +263,7 @@
 <a class="reference external" href="https://pypi.python.org/pypi/fsspec-kafka"><img alt="PyPI" src="https://img.shields.io/pypi/v/fsspec-kafka.svg" /></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">KafkaIngestor</span></code> archives original messages into resumable manifest-published Parquet tables. See the <a class="reference internal" href="docs/src/ingestion.html"><span class="std std-doc">ingestion reference</span></a> for the API, archive schema and recovery limits.</p>
 <p><code class="docutils literal notranslate"><span class="pre">fsspec-kafka</span></code> registers Kafka with fsspec. Topics are directories, and messages read as Arrow, Parquet, CSV, or JSON Lines. Each protocol arranges a topic’s messages in one way:</p>
 <table class="docutils align-default">
 <thead>
