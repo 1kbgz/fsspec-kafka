@@ -5,16 +5,19 @@ import fsspec_rs
 
 from .filesystem import KafkaFile, KafkaFileSystem, KafkaHistoryFileSystem, KafkaRecordsFileSystem, KafkaStream, KafkaTimeFileSystem
 from .fsspec_kafka import builtin_features, librdkafka_version, linked_to_libfsspec, list_topics
+from .ingestion import IngestOptions, KafkaIngestor
 from .sink import KafkaBatchReceipt, KafkaPublicationReceipt, KafkaRecoveryToken, KafkaSinkOptions, KafkaTableSink, KafkaTableWriter
 from .transaction import ProducedOffset, ProducerMessage, TransactionalProducer
 from .value_formats import DEFAULT_VALUE_FORMATS, ValueFormatRegistry, register_value_format
 
 __all__ = (
     "DEFAULT_VALUE_FORMATS",
+    "IngestOptions",
     "KafkaBatchReceipt",
     "KafkaFile",
     "KafkaFileSystem",
     "KafkaHistoryFileSystem",
+    "KafkaIngestor",
     "KafkaPublicationReceipt",
     "KafkaRecordsFileSystem",
     "KafkaRecoveryToken",
