@@ -90,10 +90,34 @@ Module Contents
       :type:  Any
 
 
+   .. py:attribute:: _view
+      :type:  str
+      :value: ''
+
+
+
+   .. py:attribute:: _watch_source_id
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: _watch_value_format
+      :type:  str
+      :value: 'binary'
+
+
+
    .. py:method:: describe(path: str) -> fsspec_data.Node
 
       Describes the node at ``path``, including paths that no listing returns.
 
+
+
+   .. py:method:: _describe_info(info)
+
+
+   .. py:method:: watch(path, *, request=None)
 
 
    .. py:method:: children(path: str) -> list[fsspec_data.Node]

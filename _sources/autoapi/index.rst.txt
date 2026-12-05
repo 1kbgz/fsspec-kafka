@@ -8,6 +8,7 @@ This page contains auto-generated API reference documentation [#f1]_.
 
    /autoapi/test_all/index
    /autoapi/test_sink/index
+   /autoapi/test_watch/index
    /autoapi/fsspec_kafka/index
    /autoapi/test_brokers/index
    /autoapi/test_describe/index

@@ -1,0 +1,116 @@
+fsspec_kafka.watch
+==================
+
+.. py:module:: fsspec_kafka.watch
+
+.. autoapi-nested-parse::
+
+   Original-message watches using the shared fsspec-data contract.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_kafka.watch.KafkaWatcher
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka.watch.failure
+
+
+Module Contents
+---------------
+
+.. py:function:: failure(kind, message)
+
+.. py:class:: KafkaWatcher(fs, path, request)
+
+   .. py:attribute:: _api
+
+
+   .. py:attribute:: _position_type
+
+
+   .. py:attribute:: _fs
+
+
+   .. py:attribute:: _path
+
+
+   .. py:attribute:: _source_id
+
+
+   .. py:attribute:: _request
+
+
+   .. py:attribute:: _marks
+
+
+   .. py:attribute:: _offsets
+
+
+   .. py:attribute:: _columns
+
+
+   .. py:attribute:: schema
+
+
+   .. py:attribute:: _cancelled
+
+
+   .. py:attribute:: _lock
+
+
+   .. py:attribute:: _pending
+      :value: None
+
+
+
+   .. py:attribute:: _idle_since
+
+
+   .. py:attribute:: end_reason
+      :value: None
+
+
+
+   .. py:attribute:: _stream
+
+
+   .. py:method:: _watermarks()
+
+
+   .. py:property:: position
+
+
+   .. py:method:: _check_range(marks)
+
+
+   .. py:method:: _stop(reason)
+
+
+   .. py:method:: __iter__()
+
+
+   .. py:method:: __next__()
+
+
+   .. py:method:: cancel()
+
+
+   .. py:method:: close()
+
+
+   .. py:method:: __enter__()
+
+
+   .. py:method:: __exit__(*args)
+
+

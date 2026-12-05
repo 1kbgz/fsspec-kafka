@@ -18,6 +18,7 @@ Submodules
    /autoapi/fsspec_kafka/sink/index
    /autoapi/fsspec_kafka/transaction/index
    /autoapi/fsspec_kafka/value_formats/index
+   /autoapi/fsspec_kafka/watch/index
 
 
 Attributes
@@ -182,7 +183,7 @@ Package Contents
    .. py:method:: __exit__(exc_type, exc_val, exc_tb)
 
 
-.. py:class:: KafkaFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, source_id=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`fsspec_kafka.describe.KafkaDataSource`
 
@@ -266,6 +267,16 @@ Package Contents
 
    .. py:attribute:: _view
       :value: 'offset'
+
+
+
+   .. py:attribute:: _watch_source_id
+      :value: None
+
+
+
+   .. py:attribute:: _watch_value_format
+      :value: 'binary'
 
 
 
@@ -422,7 +433,7 @@ Package Contents
 
 
 
-.. py:class:: KafkaHistoryFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaHistoryFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, source_id=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 
@@ -471,7 +482,7 @@ Package Contents
 
 
 
-.. py:class:: KafkaRecordsFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaRecordsFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, source_id=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 
@@ -565,7 +576,7 @@ Package Contents
    .. py:method:: __exit__(exc_type, exc_val, exc_tb)
 
 
-.. py:class:: KafkaTimeFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
+.. py:class:: KafkaTimeFileSystem(timeout=10.0, window_size=10000, list_format='arrow', batch_size=1024, allow_admin=False, partitions=-1, replication=-1, topic_config=None, source_id=None, value_format='binary', value_options=None, value_schema=None, flatten_value=False, key_column=None, partition_column=None, timestamp_column=None, headers_column=None, time_bucket='millisecond', **storage_options)
 
    Bases: :py:obj:`KafkaFileSystem`
 

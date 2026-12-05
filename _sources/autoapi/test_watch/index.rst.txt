@@ -1,0 +1,35 @@
+test_watch
+==========
+
+.. py:module:: test_watch
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_watch.BOOTSTRAP
+   test_watch.pytestmark
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_watch.test_watch_resume_slices_messages_and_keeps_partition_offsets
+   test_watch.test_watch_requires_identity_and_original_message_format
+
+
+Module Contents
+---------------
+
+.. py:data:: BOOTSTRAP
+
+.. py:data:: pytestmark
+
+.. py:function:: test_watch_resume_slices_messages_and_keeps_partition_offsets(monkeypatch)
+
+.. py:function:: test_watch_requires_identity_and_original_message_format()
+

@@ -502,6 +502,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_watch/index.html">
+      <span class="fd-link-text">test_watch</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: fsspec_kafka">
         <a class="fd-link" href="../../autoapi/fsspec_kafka/index.html">
@@ -549,6 +554,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/fsspec_kafka/value_formats/index.html">
       <span class="fd-link-text">fsspec_kafka.value_formats</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/watch/index.html">
+      <span class="fd-link-text">fsspec_kafka.watch</span>
     </a>
   </li>
 </ul>
@@ -678,17 +688,45 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    partitions add their configuration, replicas, and watermarks to their metadata."""</span>
 
     <span class="n">_rust</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">_view</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+    <span class="n">_watch_source_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">_watch_value_format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"binary"</span>
 
 <div class="viewcode-block" id="KafkaDataSource.describe">
 <a class="viewcode-back" href="../../autoapi/fsspec_kafka/describe/index.html#fsspec_kafka.describe.KafkaDataSource.describe">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_node</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">path</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_describe_info</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">path</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="KafkaDataSource._describe_info">
+<a class="viewcode-back" href="../../autoapi/fsspec_kafka/describe/index.html#fsspec_kafka.describe.KafkaDataSource._describe_info">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_describe_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">info</span><span class="p">):</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">_node</span><span class="p">(</span><span class="n">info</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">hasattr</span><span class="p">(</span><span class="n">Facet</span><span class="p">,</span> <span class="s2">"WATCH"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_view</span> <span class="o">==</span> <span class="s2">"offset"</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_watch_source_id</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_watch_value_format</span> <span class="o">==</span> <span class="s2">"binary"</span>
+            <span class="ow">and</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"topic"</span><span class="p">,</span> <span class="s2">"partition"</span><span class="p">}</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="n">Node</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="p">[</span><span class="o">*</span><span class="n">node</span><span class="o">.</span><span class="n">facets</span><span class="p">,</span> <span class="n">Facet</span><span class="o">.</span><span class="n">WATCH</span><span class="p">],</span> <span class="n">node</span><span class="o">.</span><span class="n">native_format</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">node</span></div>
+
+
+<div class="viewcode-block" id="KafkaDataSource.watch">
+<a class="viewcode-back" href="../../autoapi/fsspec_kafka/describe/index.html#fsspec_kafka.describe.KafkaDataSource.watch">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">watch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">request</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">Facet</span><span class="p">,</span> <span class="s2">"WATCH"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"watch requires fsspec-data with the shared watch API"</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.watch</span><span class="w"> </span><span class="kn">import</span> <span class="n">KafkaWatcher</span>
+
+        <span class="k">return</span> <span class="n">KafkaWatcher</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">request</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="KafkaDataSource.children">
 <a class="viewcode-back" href="../../autoapi/fsspec_kafka/describe/index.html#fsspec_kafka.describe.KafkaDataSource.children">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">children</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Node</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="p">[</span><span class="n">_node</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span></div>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_describe_info</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ls</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span></div>
 
 
 <div class="viewcode-block" id="KafkaDataSource.schema">
