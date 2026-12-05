@@ -177,3 +177,5 @@ data/metadata topics, transactions, and completion still apply. Writer options a
 
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).
+
+Kafka topics and partitions also support the [shared source watch API](docs/src/watch.md) with resumable per-partition offsets.
