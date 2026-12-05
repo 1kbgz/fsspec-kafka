@@ -81,6 +81,7 @@ class KafkaFileSystem(KafkaDataSource):
         partitions=-1,
         replication=-1,
         topic_config=None,
+        source_id=None,
         value_format="binary",
         value_options=None,
         value_schema=None,
@@ -93,6 +94,10 @@ class KafkaFileSystem(KafkaDataSource):
         **storage_options,
     ):
         super().__init__(**{key: storage_options.pop(key) for key in _FSSPEC_OPTIONS & storage_options.keys()})
+        if source_id is not None and (not isinstance(source_id, str) or not source_id):
+            raise ValueError("source_id must be a nonempty string")
+        self._watch_source_id = source_id
+        self._watch_value_format = value_format
         self._rust = RustKafkaFs(
             {key: _property(value) for key, value in storage_options.items()},
             view=self._view,

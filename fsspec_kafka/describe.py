@@ -27,12 +27,34 @@ class KafkaDataSource(DataSource, AbstractFileSystem):
     partitions add their configuration, replicas, and watermarks to their metadata."""
 
     _rust: Any
+    _view: str = ""
+    _watch_source_id: str | None = None
+    _watch_value_format: str = "binary"
 
     def describe(self, path: str) -> Node:
-        return _node(self.info(path))
+        return self._describe_info(self.info(path))
+
+    def _describe_info(self, info):
+        node = _node(info)
+        if (
+            hasattr(Facet, "WATCH")
+            and self._view == "offset"
+            and self._watch_source_id
+            and self._watch_value_format == "binary"
+            and info.get("kind") in {"topic", "partition"}
+        ):
+            return Node(node.path, [*node.facets, Facet.WATCH], node.native_format)
+        return node
+
+    def watch(self, path, *, request=None):
+        if not hasattr(Facet, "WATCH"):
+            raise NotImplementedError("watch requires fsspec-data with the shared watch API")
+        from .watch import KafkaWatcher
+
+        return KafkaWatcher(self, path, request)
 
     def children(self, path: str) -> list[Node]:
-        return [_node(entry) for entry in self.ls(path, detail=True)]
+        return [self._describe_info(entry) for entry in self.ls(path, detail=True)]
 
     def schema(self, path: str) -> pa.Schema:
         with self._open_table(path) as file:
