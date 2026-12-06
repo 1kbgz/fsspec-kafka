@@ -16,6 +16,7 @@ class IngestOptions:
     memory_limit: int = 64 * 1024 * 1024
     max_manifest_bytes: int = 8 * 1024 * 1024
     max_history_reads: int = 256
+    batches_per_segment: int | None = None
 
     def _limits(self):
         return (self.batch_size, self.max_batch_bytes, self.target_part_bytes, self.memory_limit, self.max_manifest_bytes, self.max_history_reads)
@@ -31,7 +32,13 @@ class KafkaIngestor:
     def __init__(self, config, topic, partition, destination, *, source_id, start_offset=None, storage_options=None, options=None, timeout=10.0):
         options = options or IngestOptions()
         self._native = RustKafkaIngestor(
-            dict(config), destination, dict(storage_options or {}), (source_id, topic, partition, start_offset), options._limits(), timeout
+            dict(config),
+            destination,
+            dict(storage_options or {}),
+            (source_id, topic, partition, start_offset),
+            options._limits(),
+            timeout,
+            options.batches_per_segment,
         )
 
     @property
@@ -73,3 +80,57 @@ class KafkaIngestor:
         except Exception:
             if exc_type is None:
                 raise
+
+
+def archive_snapshots(destination, *, through=None, storage_options=None, **read_limits):
+    """Yield each segment's snapshot in order, optionally pinned to an ingestion receipt."""
+    import os
+
+    from fsspec_data import ManifestTable
+
+    root = os.fspath(destination)
+    final = None if through is None else through.get("segment", 0)
+    if through is not None and (not isinstance(final, int) or final < 0):
+        raise ValueError("invalid archive segment in receipt")
+
+    def snapshot_at(number, generation=None):
+        path = root if number == 0 else f"{root.rstrip('/')}/segments/{number:020d}"
+        return ManifestTable(path, storage_options=storage_options, **read_limits).snapshot(generation)
+
+    pinned = None
+    if through is not None:
+        token = through["publication"]["recovery"]
+        pinned = snapshot_at(final, token["generation"])
+        metadata = pinned.metadata
+        if any(metadata[k] != token[k] for k in ("namespace_id", "table_id", "publication_id")):
+            raise ValueError("receipt belongs to a different publication")
+
+    number = 0
+    while True:
+        try:
+            snapshot = pinned if pinned is not None and number == final else snapshot_at(number)
+        except FileNotFoundError:
+            if number == 0 or pinned is not None:
+                raise
+            return
+        metadata = snapshot.metadata
+        values = metadata["partition_values"]
+        identity = values.get("fsspec_kafka_ingestion")
+        segment = values.get("fsspec_kafka_segment")
+        if identity is None or (segment is None and number != 0):
+            raise ValueError("destination is not a Kafka archive segment")
+        archive = (identity, segment and segment["archive_id"], segment and segment["batches"])
+        if number == 0:
+            initial = archive
+        if archive != initial or (segment and segment["number"] != number):
+            raise ValueError("archive segment identity changed")
+        if number == final:
+            yield snapshot
+            return
+        sealed = segment and snapshot.complete and metadata["receipts"] and snapshot.generation == segment["batches"] - int(number > 0)
+        if pinned is not None and not sealed:
+            raise ValueError("receipt points beyond the end of the archive")
+        yield snapshot
+        if not sealed:
+            return
+        number += 1

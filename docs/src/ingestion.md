@@ -1,6 +1,6 @@
 # Kafka ingestion reference
 
-`KafkaIngestor` archives original Kafka messages in a manifest-published Parquet table using released fsspec-data APIs. Each instance reads one partition into one destination. Commits across partitions are independent.
+`KafkaIngestor` archives original Kafka messages in a manifest-published Parquet table using fsspec-data. Each instance reads one partition into one destination. An archive can span multiple manifest tables called segments. Commits across partitions are independent.
 
 ## Construction
 
@@ -28,15 +28,15 @@ The destination is owned by the ingestor. External appends, replacements, reorde
 
 ## Methods and progress
 
-| Method or property     | Result                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------------------------- |
-| `poll(timeout=0.2)`    | Publishes one batch and returns a receipt, or returns `None` after an idle poll.                   |
-| `next_offset`          | The durable next Kafka offset. It advances only after successful publication.                      |
-| `recovery_token`       | The current fsspec-data publication token as a dictionary, without credentials.                    |
-| `resolve(retry=False)` | Observes the pending publication. With `retry=True`, retries that same attempt.                    |
-| `finish()`             | Publishes completion and returns a receipt. A completed table cannot be reopened for ingestion.    |
-| `close()`              | Stops consumption without completing the table. An unresolved publication may still need recovery. |
-| `closed`               | Whether the consumer has been closed.                                                              |
+| Method or property     | Result                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `poll(timeout=0.2)`    | Publishes one batch and returns a receipt, or returns `None` after an idle poll.                                 |
+| `next_offset`          | The durable next Kafka offset. It advances only after successful publication.                                    |
+| `recovery_token`       | The writer’s current fsspec-data publication token. After a poll error, it identifies the attempted publication. |
+| `resolve(retry=False)` | Observes the pending publication. With `retry=True`, retries that same attempt.                                  |
+| `finish()`             | Publishes completion and returns a receipt. A finished archive cannot be reopened for ingestion.                 |
+| `close()`              | Stops consumption without completing the table. An unresolved publication may still need recovery.               |
+| `closed`               | Whether the consumer has been closed.                                                                            |
 
 A receipt contains `next_offset` and the fsspec-data `publication` receipt. Publication progress counts archived rows. Kafka offsets may contain gaps, so row counts and offsets are independent.
 
@@ -56,11 +56,30 @@ The context manager closes on exit. It does not mark a table complete. Idle poll
 
 For example, `[["x", null], ["x", []], ["x", [255]]]` preserves duplicate header names, order, null values, empty values and arbitrary bytes. Value formats are not decoded. Archive columns use primitive Arrow types supported by the released manifest writer.
 
-Readers use `fsspec_data.ManifestTable(destination).snapshot().scan()`. They read only published parts. Source identity and the initial offset are stored in the manifest's `partition_values["fsspec_kafka_ingestion"]` field.
+For a single table, readers use `fsspec_data.ManifestTable(destination).snapshot().scan()`. For either layout, `archive_snapshots` yields published snapshots in partition order. Source identity and the initial offset are stored in the manifest's `partition_values["fsspec_kafka_ingestion"]` field.
+
+## Segmented archives
+
+Set `IngestOptions(batches_per_segment=64)` when creating an archive. The archive stores its segment size, so subsequent writers can omit this option. Existing single-table archives keep their layout. A different layout or segment size on reopening returns a conflict.
+
+The last data batch in a segment publishes its complete manifest. The next segment begins at the committed next Kafka offset. Its first publication uses create-if-absent. Two workers can stage that publication concurrently, and the losing worker must reopen. Calling `finish()` exactly at a boundary publishes an empty, completed successor. Closing at the same boundary leaves ingestion resumable.
+
+A segmented receipt includes the zero-based `segment` number. Its publication row count, generation and completion flag refer to that segment. `next_offset` is partition-wide. Segment zero uses the destination itself. Subsequent segments use `segments/<20-digit segment number>` under it.
+
+```python
+from fsspec_kafka import archive_snapshots
+
+# receipt is the result of a successful poll or finish.
+for snapshot in archive_snapshots(destination, through=receipt):
+    for batch in snapshot.scan():
+        process(batch)
+```
+
+`through` pins the archive to that publication. Without it, iteration reads each segment's latest snapshot and stops at the first open segment, explicit finish, or unpublished successor. Old receipts and generations remain readable after rollover. Pass `storage_options` and any `ManifestTable` read limits to the iterator. Rust callers can open each table with `archive_segment_path(root, number)` and pin the receipt's generation.
 
 ## Recovery and errors
 
-Restart discovers the latest manifest and checksum-verifies its final Parquet part. The last archived offset plus one is the next position. There is no separate checkpoint file or directory listing. Parts from failed writes remain invisible and are eligible for fsspec-data orphan cleanup.
+Restart locates the last published segment by probing numbered generation-zero manifests, then checksum-verifies the final Parquet part in that segment. Segment discovery takes logarithmically many probes (at most 128 for a 64-bit segment number). The last archived offset plus one is the next position. There is no separate checkpoint file or directory listing. Parts from failed writes remain invisible and are eligible for fsspec-data orphan cleanup.
 
 An uncertain publication returns an error with `kind == "unknown_outcome"` and blocks further polling. `resolve()` checks that attempt; `resolve(retry=True)` may resend it. Reopening also resumes from the latest visible manifest. If an earlier request arrives late, conditional generation publication prevents it and a replacement writer from both publishing the same batch.
 
@@ -70,6 +89,7 @@ Other failures require reopening from committed progress. Source identity mismat
 
 | `IngestOptions` field | Default | Bound                                                                                         |
 | --------------------- | ------- | --------------------------------------------------------------------------------------------- |
+| `batches_per_segment` | None    | Maximum data publications per segment. None at creation selects one table.                    |
 | `batch_size`          | 1024    | Messages per poll                                                                             |
 | `max_batch_bytes`     | 8 MiB   | Raw key, value and header bytes, plus 64 bytes per message                                    |
 | `target_part_bytes`   | 8 MiB   | Target encoded Parquet part size                                                              |
@@ -79,6 +99,6 @@ Other failures require reopening from committed progress. Source identity mismat
 
 An oversized message fails before publication. One consumed message may be retained for the next batch when it would exceed the current byte limit. Broker buffers, JSON expansion and internal codec allocations are not a hard process-memory cap.
 
-This version is bounded by retained manifest history and manifest size. The released writer searches receipt history for idempotency keys, so a long-running archive eventually reaches the history budget even with small batches. A larger explicit budget permits more generations at greater lookup cost. This API does not yet provide an unbounded ingestion service.
+Receipt lookup searches only the active table. For a segmented archive, choose a segment size within `max_history_reads` and small enough for one segment's part list to fit in `max_manifest_bytes`. Manifest discovery must also fit its read budget. For a single-table archive, lookup cost and manifest size continue to grow with publication count.
 
 The Rust API exposes the same operations through `PartitionIngestor::open`, `IngestOptions` and `IngestReceipt`, accepting a `KafkaBackend` and destination `SharedFileSystem`.
