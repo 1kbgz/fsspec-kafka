@@ -33,7 +33,7 @@ pub use backend::{
 };
 pub use factory::{register, KafkaFsFactory, PROTOCOLS};
 pub use fs::{windows, KafkaFs, KafkaFsOptions};
-pub use ingestion::{IngestOptions, IngestReceipt, PartitionIngestor};
+pub use ingestion::{archive_segment_path, IngestOptions, IngestReceipt, PartitionIngestor};
 pub use path::{Bucket, KafkaPath, KafkaView, TimeLevel, Window};
 pub use read::{message_schema, EncodedFile, MessageBatches, ValueFormat};
 pub use records::{RecordIndex, RecordLocation, RECORDS_TOPIC_CONFIG};

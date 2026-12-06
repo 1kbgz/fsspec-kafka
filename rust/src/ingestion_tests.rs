@@ -4,7 +4,10 @@ use fsspec_rs::{
     FileInfo, FileSystem, FsError, FsFile, FsResult, IoCapabilities, MemoryFs, OpenMode,
     OpenOptions, WriteOptions, WriteResult,
 };
-use std::{collections::BTreeMap, sync::Mutex};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Mutex,
+};
 
 #[derive(Default)]
 struct State {
@@ -134,6 +137,7 @@ struct FaultFs {
     inner: MemoryFs,
     fault: Mutex<Option<Fault>>,
     delayed: Mutex<Vec<(String, Vec<u8>)>>,
+    probed_segments: Mutex<BTreeSet<String>>,
 }
 impl FaultFs {
     fn inject(&self, f: Fault) {
@@ -170,6 +174,12 @@ impl FileSystem for FaultFs {
         self.inner.info(p)
     }
     fn open(&self, p: &str, m: OpenMode, o: Option<OpenOptions>) -> FsResult<Box<dyn FsFile>> {
+        if let Some((_, path)) = p.split_once("/segments/") {
+            self.probed_segments
+                .lock()
+                .unwrap()
+                .insert(path.split('/').next().unwrap().into());
+        }
         self.inner.open(p, m, o)
     }
     fn mkdir(&self, p: &str, b: bool) -> FsResult<()> {
@@ -504,6 +514,133 @@ fn external_replacement_cannot_reset_an_ingestion_checkpoint() {
     replacement.commit().unwrap();
     assert_kind(
         PartitionIngestor::open(Arc::new(broker), fs, "/table", options()),
+        ErrorKind::Conflict,
+    );
+}
+
+#[test]
+fn rollover_preserves_a_checkpoint_after_an_uncertain_last_batch() {
+    let broker = Broker::sample();
+    let fs = Arc::new(FaultFs::default());
+    let mut opts = options();
+    opts.batch_size = 1;
+    opts.batches_per_segment = Some(1);
+    let mut worker =
+        PartitionIngestor::open(Arc::new(broker.clone()), fs.clone(), "/table", opts).unwrap();
+    fs.inject(Fault::DelayManifest);
+    assert!(worker.poll(Duration::ZERO).is_err());
+    assert_eq!(worker.next_offset(), 0);
+    assert!(fs.deliver()[0].is_ok());
+    let sealed = worker.resolve(RecoveryAction::Observe).unwrap();
+    assert_eq!((sealed.segment, sealed.next_offset), (Some(0), 1));
+    assert!(sealed.publication.complete);
+    assert!(!worker.is_closed());
+
+    let mut changed = options();
+    changed
+        .sink
+        .partition_values
+        .insert("site".into(), "another".into());
+    assert_kind(
+        PartitionIngestor::open(Arc::new(broker.clone()), fs.clone(), "/table", changed),
+        ErrorKind::Conflict,
+    );
+    let mut reopen = options();
+    reopen.batch_size = 1;
+    let mut rival =
+        PartitionIngestor::open(Arc::new(broker.clone()), fs.clone(), "/table", reopen).unwrap();
+    fs.inject(Fault::DelayManifest);
+    assert!(worker.poll(Duration::ZERO).is_err());
+    let next = rival.poll(Duration::ZERO).unwrap().unwrap();
+    assert_eq!((next.segment, next.next_offset), (Some(1), 3));
+    assert!(fs.deliver()[0].is_err());
+    assert_kind(worker.resolve(RecoveryAction::Observe), ErrorKind::Conflict);
+    drop(rival);
+    let mut resumed = open(&broker, fs.clone());
+    assert_eq!(resumed.next_offset(), 3);
+    assert_eq!(
+        resumed.poll(Duration::ZERO).unwrap().unwrap().segment,
+        Some(2)
+    );
+    let end = resumed.finish().unwrap();
+    assert_eq!(
+        (end.segment, end.next_offset, end.publication.progress),
+        (Some(3), 4, 0)
+    );
+    assert_kind(
+        PartitionIngestor::open(Arc::new(broker), fs, "/table", options()),
+        ErrorKind::Conflict,
+    );
+}
+
+#[test]
+fn receipt_failure_in_one_table_and_bounded_restart_across_many_segments() {
+    let broker = Broker::default();
+    let count = 70;
+    {
+        let mut state = broker.0.lock().unwrap();
+        state.high = count;
+        state.messages = (0..count)
+            .map(|offset| Message {
+                offset,
+                partition: 0,
+                ..Default::default()
+            })
+            .collect();
+    }
+    let fs = Arc::new(FaultFs::default());
+    let mut opts = options();
+    opts.batch_size = 1;
+    opts.sink.max_history_reads = 12;
+    let mut single = PartitionIngestor::open(
+        Arc::new(broker.clone()),
+        fs.clone(),
+        "/legacy",
+        opts.clone(),
+    )
+    .unwrap();
+    for _ in 0..12 {
+        single.poll(Duration::ZERO).unwrap().unwrap();
+    }
+    assert_kind(single.poll(Duration::ZERO), ErrorKind::Timeout);
+    opts.batches_per_segment = Some(3);
+    let mut archive = PartitionIngestor::open(
+        Arc::new(broker.clone()),
+        fs.clone(),
+        "/segmented",
+        opts.clone(),
+    )
+    .unwrap();
+    for next in 1..=count {
+        if next % 7 == 0 {
+            drop(archive);
+            archive = PartitionIngestor::open(
+                Arc::new(broker.clone()),
+                fs.clone(),
+                "/segmented",
+                opts.clone(),
+            )
+            .unwrap();
+        }
+        let receipt = archive.poll(Duration::ZERO).unwrap().unwrap();
+        assert_eq!(receipt.next_offset, next);
+        assert_eq!(receipt.segment, Some((next as u64 - 1) / 3));
+    }
+    fs.probed_segments.lock().unwrap().clear();
+    let tail = PartitionIngestor::open(
+        Arc::new(broker.clone()),
+        fs.clone(),
+        "/segmented",
+        opts.clone(),
+    )
+    .unwrap();
+    assert_eq!(tail.next_offset(), count);
+    // 24 retained segments: 1, 2, 4, 8, 16, 32 and a binary search of the last interval.
+    let probes = fs.probed_segments.lock().unwrap().len();
+    assert!((1..=10).contains(&probes), "{probes} segment paths opened");
+    opts.batches_per_segment = Some(4);
+    assert_kind(
+        PartitionIngestor::open(Arc::new(broker), fs, "/segmented", opts),
         ErrorKind::Conflict,
     );
 }

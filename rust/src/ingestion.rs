@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use std::{io::Cursor, sync::Arc, time::Duration};
 
 type Result<T> = std::result::Result<T, OperationError>;
+const SEGMENT: &str = "fsspec_kafka_segment";
 const IDENTITY: &str = "fsspec_kafka_ingestion";
 
 /// Source identity must change when the cluster/topic is replaced. Never put credentials here.
@@ -29,6 +30,8 @@ pub struct IngestOptions {
     pub start_offset: Option<i64>,
     pub batch_size: usize,
     pub max_batch_bytes: usize,
+    /// Opt in on creation. Existing archives remember their segment size.
+    pub batches_per_segment: Option<u64>,
     pub sink: SinkOptions,
 }
 impl IngestOptions {
@@ -39,6 +42,7 @@ impl IngestOptions {
             partition,
             start_offset: None,
             batch_size: 1024,
+            batches_per_segment: None,
             max_batch_bytes: 8 * 1024 * 1024,
             sink: SinkOptions::default(),
         }
@@ -53,16 +57,170 @@ struct Identity {
     partition: i32,
     start_offset: i64,
 }
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Segment {
+    archive_id: String,
+    batches: u64,
+    number: u64,
+    start_offset: i64,
+}
+
+impl Segment {
+    fn next(&self, start_offset: i64) -> Result<Self> {
+        Ok(Self {
+            number: self
+                .number
+                .checked_add(1)
+                .ok_or_else(|| error(ErrorKind::Invalid, "archive segment number exhausted"))?,
+            start_offset,
+            ..self.clone()
+        })
+    }
+
+    fn last_batch(&self, generation: u64) -> bool {
+        // Segment zero also has an empty initial publication.
+        generation == self.batches - u64::from(self.number > 0)
+    }
+}
+
+/// The original table remains at the archive root.
+pub fn archive_segment_path(root: &str, number: u64) -> String {
+    if number == 0 {
+        root.into()
+    } else {
+        format!("{}/segments/{number:020}", root.trim_end_matches('/'))
+    }
+}
+
+fn read_snapshot(
+    fs: &SharedFileSystem,
+    root: &str,
+    limits: ReadLimits,
+    selection: Selection,
+) -> Result<Option<Snapshot>> {
+    match ManifestReader::new(fs.clone(), root, limits)?.read(selection) {
+        Ok(s) => Ok(Some(s)),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+fn segment_of(snapshot: &Snapshot) -> Result<Option<Segment>> {
+    snapshot
+        .manifest()
+        .partition_values
+        .get(SEGMENT)
+        .map(|value| {
+            serde_json::from_value(value.clone())
+                .map_err(|e| error(ErrorKind::Corrupt, e.to_string()))
+        })
+        .transpose()
+}
+
+fn archive_tail(
+    fs: &SharedFileSystem,
+    root: &str,
+    limits: ReadLimits,
+    requested: Option<u64>,
+) -> Result<(Option<Snapshot>, Option<Segment>)> {
+    let Some(first) = read_snapshot(fs, root, limits, Selection::Latest)? else {
+        return Ok((None, None));
+    };
+    let segment = segment_of(&first)?;
+    if requested.is_some() && requested != segment.as_ref().map(|s| s.batches) {
+        return Err(error(
+            ErrorKind::Conflict,
+            "archive segment size or layout changed",
+        ));
+    }
+    let Some(initial) = segment else {
+        return Ok((Some(first), None));
+    };
+    if initial.number != 0 || initial.batches == 0 {
+        return Err(error(ErrorKind::Corrupt, "invalid initial archive segment"));
+    }
+    let m = first.manifest();
+    if !m.complete || !initial.last_batch(m.generation) || m.receipts.is_empty() {
+        return Ok((Some(first), Some(initial)));
+    }
+    let number = latest_segment(fs, root, limits)?;
+    if number == 0 {
+        return Ok((Some(first), Some(initial)));
+    }
+    let tail = read_snapshot(
+        fs,
+        &archive_segment_path(root, number),
+        limits,
+        Selection::Latest,
+    )?
+    .ok_or_else(|| error(ErrorKind::Corrupt, "published archive segment disappeared"))?;
+    let segment = segment_of(&tail)?
+        .filter(|s| {
+            s.archive_id == initial.archive_id
+                && s.batches == initial.batches
+                && s.number == number
+                && s.start_offset >= initial.start_offset
+                && tail.manifest().partition_values.get(IDENTITY)
+                    == m.partition_values.get(IDENTITY)
+        })
+        .ok_or_else(|| {
+            error(
+                ErrorKind::Corrupt,
+                "archive segment does not match its root",
+            )
+        })?;
+    Ok((Some(tail), Some(segment)))
+}
+
+// Successors can only be created after their predecessor's final data publication.
+// Probing generation zero finds the tail without reading any archived rows.
+fn latest_segment(fs: &SharedFileSystem, root: &str, limits: ReadLimits) -> Result<u64> {
+    let exists = |n| {
+        read_snapshot(
+            fs,
+            &archive_segment_path(root, n),
+            limits,
+            Selection::Generation(0),
+        )
+        .map(|s| s.is_some())
+    };
+    let mut low = 0;
+    let mut high = 1u64;
+    while exists(high)? {
+        low = high;
+        if high == u64::MAX {
+            return Ok(high);
+        }
+        high = high.saturating_mul(2);
+    }
+    while high - low > 1 {
+        let mid = low + (high - low) / 2;
+        if exists(mid)? {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    Ok(low)
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct IngestReceipt {
     /// Durable next Kafka offset, distinct from publication.progress (table rows).
     pub next_offset: i64,
     pub publication: PublicationReceipt,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segment: Option<u64>,
 }
 
 /// Each poll publishes a complete message batch. No consumer-group offsets are committed.
 pub struct PartitionIngestor {
     backend: Arc<dyn KafkaBackend>,
+    destination: SharedFileSystem,
+    root: String,
+    segment: Option<Segment>,
+    rollover: bool,
     messages: Option<Box<dyn LiveMessages>>,
     writer: FileDataSink,
     options: IngestOptions,
@@ -84,6 +242,8 @@ impl PartitionIngestor {
             || options.batch_size == 0
             || options.max_batch_bytes == 0
             || options.start_offset.is_some_and(|v| v < 0)
+            || options.batches_per_segment == Some(0)
+            || options.sink.partition_values.contains_key(SEGMENT)
             || options.sink.partition_values.contains_key(IDENTITY)
         {
             return Err(error(
@@ -100,20 +260,14 @@ impl PartitionIngestor {
             return Err(error(ErrorKind::NotFound, "Kafka partition not found"));
         }
         let root = root.into();
-        let reader = ManifestReader::new(
-            destination.clone(),
-            &root,
-            ReadLimits {
-                max_manifest_bytes: options.sink.max_manifest_bytes,
-                max_part_bytes: options.sink.parts.memory_limit,
-                max_manifest_reads: options.sink.max_history_reads,
-            },
-        )?;
-        let snapshot = match reader.read(Selection::Latest) {
-            Ok(s) => Some(s),
-            Err(e) if e.kind() == ErrorKind::NotFound => None,
-            Err(e) => return Err(e),
+        let limits = ReadLimits {
+            max_manifest_bytes: options.sink.max_manifest_bytes,
+            max_part_bytes: options.sink.parts.memory_limit,
+            max_manifest_reads: options.sink.max_history_reads,
         };
+        let (mut snapshot, mut segment) =
+            archive_tail(&destination, &root, limits, options.batches_per_segment)?;
+        let creating = snapshot.is_none();
         let marks = backend.watermarks(&options.topic, options.partition)?;
         let start_offset = match &snapshot {
             Some(s) => {
@@ -136,14 +290,13 @@ impl PartitionIngestor {
                     ));
                 }
                 if s.manifest().deleted
-                    || s.manifest().complete
                     || s.manifest().schema != *schema()
                     || s.manifest().progress_unit != "rows"
                     || s.manifest().kind == PublicationKind::Replace
                 {
                     return Err(error(
                         ErrorKind::Conflict,
-                        "ingestion table is deleted, complete, replaced, or has a different schema/progress unit",
+                        "ingestion table is deleted, replaced, or has a different schema/progress unit",
                     ));
                 }
                 identity.start_offset
@@ -161,16 +314,64 @@ impl PartitionIngestor {
             IDENTITY.into(),
             serde_json::to_value(identity).map_err(invalid)?,
         );
+        if creating {
+            segment = options.batches_per_segment.map(|batches| Segment {
+                archive_id: uuid::Uuid::new_v4().to_string(),
+                batches,
+                number: 0,
+                start_offset,
+            });
+        }
+        if segment
+            .as_ref()
+            .is_some_and(|s| s.batches > options.sink.max_history_reads as u64)
+        {
+            return Err(error(
+                ErrorKind::Invalid,
+                "batches_per_segment exceeds the receipt history budget",
+            ));
+        }
         let next_offset = snapshot
             .as_ref()
-            .map(|s| checkpoint(s, &options.topic, options.partition, start_offset))
+            .map(|s| {
+                checkpoint(
+                    s,
+                    &options.topic,
+                    options.partition,
+                    segment.as_ref().map_or(start_offset, |s| s.start_offset),
+                )
+            })
             .transpose()?
             .unwrap_or(start_offset);
+        if let Some(s) = snapshot.as_ref().filter(|s| s.manifest().complete) {
+            let m = s.manifest();
+            match &segment {
+                Some(current) if current.last_batch(m.generation) && !m.receipts.is_empty() => {
+                    let mut partition_values = m.partition_values.clone();
+                    partition_values.remove(SEGMENT);
+                    if partition_values != options.sink.partition_values {
+                        return Err(error(
+                            ErrorKind::Conflict,
+                            "partition values changed at rollover",
+                        ));
+                    }
+                    segment = Some(current.next(next_offset)?);
+                    snapshot = None;
+                }
+                _ => return Err(error(ErrorKind::Conflict, "ingestion is complete")),
+            }
+        }
         check_range(next_offset, marks.low, marks.high)?;
-        let creating = snapshot.is_none();
+        let path = archive_segment_path(&root, segment.as_ref().map_or(0, |s| s.number));
+        if let Some(s) = &segment {
+            options
+                .sink
+                .partition_values
+                .insert(SEGMENT.into(), serde_json::to_value(s).map_err(invalid)?);
+        }
         let mut writer = FileDataSink::open(
-            destination,
-            &root,
+            destination.clone(),
+            &path,
             if snapshot.is_some() {
                 WriteMode::Append
             } else {
@@ -208,6 +409,10 @@ impl PartitionIngestor {
         }
         Ok(Self {
             backend,
+            root,
+            destination,
+            segment,
+            rollover: false,
             messages: Some(messages),
             writer,
             options,
@@ -216,6 +421,27 @@ impl PartitionIngestor {
             failed: false,
             lookahead: None,
         })
+    }
+    /// Open an unpublished successor. Its first batch or explicit finish wins generation zero.
+    fn open_successor(&mut self) -> Result<()> {
+        if self.rollover {
+            let next = self.segment.as_ref().unwrap().next(self.next_offset)?;
+            let path = archive_segment_path(&self.root, next.number);
+            self.options.sink.partition_values.insert(
+                SEGMENT.into(),
+                serde_json::to_value(&next).map_err(invalid)?,
+            );
+            self.writer = FileDataSink::open(
+                self.destination.clone(),
+                path,
+                WriteMode::Create,
+                schema(),
+                self.options.sink.clone(),
+            )?;
+            self.segment = Some(next);
+            self.rollover = false;
+        }
+        Ok(())
     }
     pub fn next_offset(&self) -> i64 {
         self.next_offset
@@ -235,6 +461,7 @@ impl PartitionIngestor {
         result
     }
     fn read_publish(&mut self, timeout: Duration) -> Result<Option<IngestReceipt>> {
+        self.open_successor()?;
         self.check_retention()?;
         let messages = self.messages.as_mut().unwrap();
         let first = match self.lookahead.take() {
@@ -283,7 +510,15 @@ impl PartitionIngestor {
         self.writer
             .write_batch(self.writer.position(), &key, &batch)?;
         self.pending = Some(next);
-        let publication = self.writer.commit()?;
+        let publication = if self
+            .segment
+            .as_ref()
+            .is_some_and(|s| s.last_batch(self.writer.recovery_token().generation))
+        {
+            self.writer.finish()?
+        } else {
+            self.writer.commit()?
+        };
         self.accept(publication).map(Some)
     }
     fn check_retention(&self) -> Result<()> {
@@ -309,15 +544,18 @@ impl PartitionIngestor {
     }
     fn accept(&mut self, publication: PublicationReceipt) -> Result<IngestReceipt> {
         if let Some(next) = self.pending.take() {
+            self.rollover =
+                publication.complete && next > self.next_offset && self.segment.is_some();
             self.next_offset = next;
         }
         self.failed = false;
-        if publication.complete {
+        if publication.complete && !self.rollover {
             self.messages = None;
         }
         Ok(IngestReceipt {
             next_offset: self.next_offset,
             publication,
+            segment: self.segment.as_ref().map(|s| s.number),
         })
     }
     /// Resolve the same uncertain publication. Polling is blocked until success.
@@ -334,6 +572,7 @@ impl PartitionIngestor {
     /// Complete the table explicitly; idle polls and close never complete it.
     pub fn finish(&mut self) -> Result<IngestReceipt> {
         self.ready()?;
+        self.open_successor()?;
         self.pending = Some(self.next_offset);
         let publication = self.writer.finish()?;
         self.accept(publication)

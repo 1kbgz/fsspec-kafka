@@ -25,6 +25,8 @@ pub struct PyIngestor {
 #[pymethods]
 impl PyIngestor {
     #[new]
+    #[pyo3(signature=(config, destination, storage_options, identity, limits, timeout, batches_per_segment=None))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
         config: HashMap<String, String>,
@@ -33,6 +35,7 @@ impl PyIngestor {
         identity: Identity,
         limits: Limits,
         timeout: f64,
+        batches_per_segment: Option<u64>,
     ) -> PyResult<Self> {
         let timeout = duration(timeout)?;
         py.detach(|| {
@@ -42,6 +45,7 @@ impl PyIngestor {
                 url_to_fs(destination, &storage_options).map_err(|e| py_error(e.into()))?;
             let mut options = IngestOptions::new(identity.0, identity.1, identity.2);
             options.start_offset = identity.3;
+            options.batches_per_segment = batches_per_segment;
             options.batch_size = limits.0;
             options.max_batch_bytes = limits.1;
             options.sink.parts = PartLimits {
