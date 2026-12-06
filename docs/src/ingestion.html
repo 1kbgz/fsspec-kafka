@@ -209,6 +209,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_archive_snapshots/index.html">
+      <span class="fd-link-text">test_archive_snapshots</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_transaction_options/index.html">
       <span class="fd-link-text">test_transaction_options</span>
     </a>
@@ -252,6 +257,9 @@
     <a href="#archive-schema">Archive schema</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#segmented-archives">Segmented archives</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#recovery-and-errors">Recovery and errors</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
@@ -266,7 +274,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="kafka-ingestion-reference">
 <h1>Kafka ingestion reference<a class="headerlink" href="#kafka-ingestion-reference" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">KafkaIngestor</span></code> archives original Kafka messages in a manifest-published Parquet table using released fsspec-data APIs. Each instance reads one partition into one destination. Commits across partitions are independent.</p>
+<p><code class="docutils literal notranslate"><span class="pre">KafkaIngestor</span></code> archives original Kafka messages in a manifest-published Parquet table using fsspec-data. Each instance reads one partition into one destination. An archive can span multiple manifest tables called segments. Commits across partitions are independent.</p>
 <section id="construction">
 <h2>Construction<a class="headerlink" href="#construction" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">IngestOptions</span><span class="p">,</span> <span class="n">KafkaIngestor</span>
@@ -303,13 +311,13 @@
 <td><p>The durable next Kafka offset. It advances only after successful publication.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">recovery_token</span></code></p></td>
-<td><p>The current fsspec-data publication token as a dictionary, without credentials.</p></td>
+<td><p>The writer’s current fsspec-data publication token. After a poll error, it identifies the attempted publication.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">resolve(retry=False)</span></code></p></td>
 <td><p>Observes the pending publication. With <code class="docutils literal notranslate"><span class="pre">retry=True</span></code>, retries that same attempt.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">finish()</span></code></p></td>
-<td><p>Publishes completion and returns a receipt. A completed table cannot be reopened for ingestion.</p></td>
+<td><p>Publishes completion and returns a receipt. A finished archive cannot be reopened for ingestion.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">close()</span></code></p></td>
 <td><p>Stops consumption without completing the table. An unresolved publication may still need recovery.</p></td>
@@ -371,11 +379,26 @@
 </tbody>
 </table>
 <p>For example, <code class="docutils literal notranslate"><span class="pre">[[&quot;x&quot;,</span> <span class="pre">null],</span> <span class="pre">[&quot;x&quot;,</span> <span class="pre">[]],</span> <span class="pre">[&quot;x&quot;,</span> <span class="pre">[255]]]</span></code> preserves duplicate header names, order, null values, empty values and arbitrary bytes. Value formats are not decoded. Archive columns use primitive Arrow types supported by the released manifest writer.</p>
-<p>Readers use <code class="docutils literal notranslate"><span class="pre">fsspec_data.ManifestTable(destination).snapshot().scan()</span></code>. They read only published parts. Source identity and the initial offset are stored in the manifest’s <code class="docutils literal notranslate"><span class="pre">partition_values[&quot;fsspec_kafka_ingestion&quot;]</span></code> field.</p>
+<p>For a single table, readers use <code class="docutils literal notranslate"><span class="pre">fsspec_data.ManifestTable(destination).snapshot().scan()</span></code>. For either layout, <code class="docutils literal notranslate"><span class="pre">archive_snapshots</span></code> yields published snapshots in partition order. Source identity and the initial offset are stored in the manifest’s <code class="docutils literal notranslate"><span class="pre">partition_values[&quot;fsspec_kafka_ingestion&quot;]</span></code> field.</p>
+</section>
+<section id="segmented-archives">
+<h2>Segmented archives<a class="headerlink" href="#segmented-archives" title="Link to this heading">¶</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">IngestOptions(batches_per_segment=64)</span></code> when creating an archive. The archive stores its segment size, so subsequent writers can omit this option. Existing single-table archives keep their layout. A different layout or segment size on reopening returns a conflict.</p>
+<p>The last data batch in a segment publishes its complete manifest. The next segment begins at the committed next Kafka offset. Its first publication uses create-if-absent. Two workers can stage that publication concurrently, and the losing worker must reopen. Calling <code class="docutils literal notranslate"><span class="pre">finish()</span></code> exactly at a boundary publishes an empty, completed successor. Closing at the same boundary leaves ingestion resumable.</p>
+<p>A segmented receipt includes the zero-based <code class="docutils literal notranslate"><span class="pre">segment</span></code> number. Its publication row count, generation and completion flag refer to that segment. <code class="docutils literal notranslate"><span class="pre">next_offset</span></code> is partition-wide. Segment zero uses the destination itself. Subsequent segments use <code class="docutils literal notranslate"><span class="pre">segments/&lt;20-digit</span> <span class="pre">segment</span> <span class="pre">number&gt;</span></code> under it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">archive_snapshots</span>
+
+<span class="c1"># receipt is the result of a successful poll or finish.</span>
+<span class="k">for</span> <span class="n">snapshot</span> <span class="ow">in</span> <span class="n">archive_snapshots</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">through</span><span class="o">=</span><span class="n">receipt</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">scan</span><span class="p">():</span>
+        <span class="n">process</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">through</span></code> pins the archive to that publication. Without it, iteration reads each segment’s latest snapshot and stops at the first open segment, explicit finish, or unpublished successor. Old receipts and generations remain readable after rollover. Pass <code class="docutils literal notranslate"><span class="pre">storage_options</span></code> and any <code class="docutils literal notranslate"><span class="pre">ManifestTable</span></code> read limits to the iterator. Rust callers can open each table with <code class="docutils literal notranslate"><span class="pre">archive_segment_path(root,</span> <span class="pre">number)</span></code> and pin the receipt’s generation.</p>
 </section>
 <section id="recovery-and-errors">
 <h2>Recovery and errors<a class="headerlink" href="#recovery-and-errors" title="Link to this heading">¶</a></h2>
-<p>Restart discovers the latest manifest and checksum-verifies its final Parquet part. The last archived offset plus one is the next position. There is no separate checkpoint file or directory listing. Parts from failed writes remain invisible and are eligible for fsspec-data orphan cleanup.</p>
+<p>Restart locates the last published segment by probing numbered generation-zero manifests, then checksum-verifies the final Parquet part in that segment. Segment discovery takes logarithmically many probes (at most 128 for a 64-bit segment number). The last archived offset plus one is the next position. There is no separate checkpoint file or directory listing. Parts from failed writes remain invisible and are eligible for fsspec-data orphan cleanup.</p>
 <p>An uncertain publication returns an error with <code class="docutils literal notranslate"><span class="pre">kind</span> <span class="pre">==</span> <span class="pre">&quot;unknown_outcome&quot;</span></code> and blocks further polling. <code class="docutils literal notranslate"><span class="pre">resolve()</span></code> checks that attempt; <code class="docutils literal notranslate"><span class="pre">resolve(retry=True)</span></code> may resend it. Reopening also resumes from the latest visible manifest. If an earlier request arrives late, conditional generation publication prevents it and a replacement writer from both publishing the same batch.</p>
 <p>Other failures require reopening from committed progress. Source identity mismatch, a replaced/completed table, or a regressed high watermark returns <code class="docutils literal notranslate"><span class="pre">conflict</span></code>. A low watermark beyond the saved offset returns <code class="docutils literal notranslate"><span class="pre">gap</span></code>. Corrupt checkpoint data returns <code class="docutils literal notranslate"><span class="pre">corrupt</span></code>. The implementation never clamps a saved offset to the broker’s available range. Messages already removed by retention or compaction cannot be recovered, and gaps within Kafka’s available offset range are accepted.</p>
 </section>
@@ -389,34 +412,38 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">batches_per_segment</span></code></p></td>
+<td><p>None</p></td>
+<td><p>Maximum data publications per segment. None at creation selects one table.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
 <td><p>1024</p></td>
 <td><p>Messages per poll</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_batch_bytes</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_batch_bytes</span></code></p></td>
 <td><p>8 MiB</p></td>
 <td><p>Raw key, value and header bytes, plus 64 bytes per message</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">target_part_bytes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">target_part_bytes</span></code></p></td>
 <td><p>8 MiB</p></td>
 <td><p>Target encoded Parquet part size</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory_limit</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">memory_limit</span></code></p></td>
 <td><p>64 MiB</p></td>
 <td><p>Writer input/output and estimated Parquet memory; also the encoded checkpoint part read limit</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_manifest_bytes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_manifest_bytes</span></code></p></td>
 <td><p>8 MiB</p></td>
 <td><p>Encoded manifest size</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_history_reads</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_history_reads</span></code></p></td>
 <td><p>256</p></td>
 <td><p>Manifest discovery and receipt-history read budget</p></td>
 </tr>
 </tbody>
 </table>
 <p>An oversized message fails before publication. One consumed message may be retained for the next batch when it would exceed the current byte limit. Broker buffers, JSON expansion and internal codec allocations are not a hard process-memory cap.</p>
-<p>This version is bounded by retained manifest history and manifest size. The released writer searches receipt history for idempotency keys, so a long-running archive eventually reaches the history budget even with small batches. A larger explicit budget permits more generations at greater lookup cost. This API does not yet provide an unbounded ingestion service.</p>
+<p>Receipt lookup searches only the active table. For a segmented archive, choose a segment size within <code class="docutils literal notranslate"><span class="pre">max_history_reads</span></code> and small enough for one segment’s part list to fit in <code class="docutils literal notranslate"><span class="pre">max_manifest_bytes</span></code>. Manifest discovery must also fit its read budget. For a single-table archive, lookup cost and manifest size continue to grow with publication count.</p>
 <p>The Rust API exposes the same operations through <code class="docutils literal notranslate"><span class="pre">PartitionIngestor::open</span></code>, <code class="docutils literal notranslate"><span class="pre">IngestOptions</span></code> and <code class="docutils literal notranslate"><span class="pre">IngestReceipt</span></code>, accepting a <code class="docutils literal notranslate"><span class="pre">KafkaBackend</span></code> and destination <code class="docutils literal notranslate"><span class="pre">SharedFileSystem</span></code>.</p>
 </section>
 </section>
@@ -446,6 +473,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#archive-schema">Archive schema</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#segmented-archives">Segmented archives</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#recovery-and-errors">Recovery and errors</a>

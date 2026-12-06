@@ -63,6 +63,7 @@ Functions
    fsspec_kafka.librdkafka_version
    fsspec_kafka.linked_to_libfsspec
    fsspec_kafka.list_topics
+   fsspec_kafka.archive_snapshots
    fsspec_kafka.register_value_format
 
 
@@ -677,6 +678,12 @@ Package Contents
 
 
 
+   .. py:attribute:: batches_per_segment
+      :type:  int | None
+      :value: None
+
+
+
    .. py:method:: _limits()
 
 
@@ -729,6 +736,11 @@ Package Contents
 
 
    .. py:method:: __exit__(exc_type, exc_value, traceback)
+
+
+.. py:function:: archive_snapshots(destination, *, through=None, storage_options=None, **read_limits)
+
+   Yield each segment's snapshot in order, optionally pinned to an ingestion receipt.
 
 
 .. py:class:: KafkaBatchReceipt

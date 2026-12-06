@@ -20,6 +20,7 @@ Functions
 
    test_ingestion.publish
    test_ingestion.test_original_messages_resume_independently_per_partition
+   test_ingestion.test_segmented_archive_survives_process_exit_after_old_history_bound
 
 
 Module Contents
@@ -32,4 +33,6 @@ Module Contents
 .. py:function:: publish(ingestor, count)
 
 .. py:function:: test_original_messages_resume_independently_per_partition(tmp_path)
+
+.. py:function:: test_segmented_archive_survives_process_exit_after_old_history_bound(tmp_path)
 

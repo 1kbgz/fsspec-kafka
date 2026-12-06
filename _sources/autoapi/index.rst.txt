@@ -20,6 +20,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_value_formats/index
    /autoapi/test_data_registry/index
    /autoapi/test_storage_options/index
+   /autoapi/test_archive_snapshots/index
    /autoapi/test_transaction_options/index
    /autoapi/test_records_conformance/index
 

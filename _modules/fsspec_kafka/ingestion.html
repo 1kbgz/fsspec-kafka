@@ -615,6 +615,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_archive_snapshots/index.html">
+      <span class="fd-link-text">test_archive_snapshots</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_transaction_options/index.html">
       <span class="fd-link-text">test_transaction_options</span>
     </a>
@@ -677,6 +682,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">memory_limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
     <span class="n">max_manifest_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
     <span class="n">max_history_reads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">256</span>
+    <span class="n">batches_per_segment</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="IngestOptions._limits">
 <a class="viewcode-back" href="../../autoapi/fsspec_kafka/ingestion/index.html#fsspec_kafka.IngestOptions._limits">[docs]</a>
@@ -698,7 +704,13 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">partition</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source_id</span><span class="p">,</span> <span class="n">start_offset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
         <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">IngestOptions</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">RustKafkaIngestor</span><span class="p">(</span>
-            <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">),</span> <span class="n">destination</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">storage_options</span> <span class="ow">or</span> <span class="p">{}),</span> <span class="p">(</span><span class="n">source_id</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">partition</span><span class="p">,</span> <span class="n">start_offset</span><span class="p">),</span> <span class="n">options</span><span class="o">.</span><span class="n">_limits</span><span class="p">(),</span> <span class="n">timeout</span>
+            <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">),</span>
+            <span class="n">destination</span><span class="p">,</span>
+            <span class="nb">dict</span><span class="p">(</span><span class="n">storage_options</span> <span class="ow">or</span> <span class="p">{}),</span>
+            <span class="p">(</span><span class="n">source_id</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">partition</span><span class="p">,</span> <span class="n">start_offset</span><span class="p">),</span>
+            <span class="n">options</span><span class="o">.</span><span class="n">_limits</span><span class="p">(),</span>
+            <span class="n">timeout</span><span class="p">,</span>
+            <span class="n">options</span><span class="o">.</span><span class="n">batches_per_segment</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -758,6 +770,63 @@ window.runMermaid = runMermaid;</script>
             <span class="k">if</span> <span class="n">exc_type</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="archive_snapshots">
+<a class="viewcode-back" href="../../autoapi/fsspec_kafka/ingestion/index.html#fsspec_kafka.archive_snapshots">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">archive_snapshots</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">through</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">read_limits</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Yield each segment's snapshot in order, optionally pinned to an ingestion receipt."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">ManifestTable</span>
+
+    <span class="n">root</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">destination</span><span class="p">)</span>
+    <span class="n">final</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">through</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">through</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"segment"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">through</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">final</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"invalid archive segment in receipt"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">snapshot_at</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">generation</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">root</span> <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">/segments/</span><span class="si">{</span><span class="n">number</span><span class="si">:</span><span class="s2">020d</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="n">ManifestTable</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="n">storage_options</span><span class="p">,</span> <span class="o">**</span><span class="n">read_limits</span><span class="p">)</span><span class="o">.</span><span class="n">snapshot</span><span class="p">(</span><span class="n">generation</span><span class="p">)</span>
+
+    <span class="n">pinned</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">through</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="n">through</span><span class="p">[</span><span class="s2">"publication"</span><span class="p">][</span><span class="s2">"recovery"</span><span class="p">]</span>
+        <span class="n">pinned</span> <span class="o">=</span> <span class="n">snapshot_at</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="n">token</span><span class="p">[</span><span class="s2">"generation"</span><span class="p">])</span>
+        <span class="n">metadata</span> <span class="o">=</span> <span class="n">pinned</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">metadata</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">!=</span> <span class="n">token</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"namespace_id"</span><span class="p">,</span> <span class="s2">"table_id"</span><span class="p">,</span> <span class="s2">"publication_id"</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"receipt belongs to a different publication"</span><span class="p">)</span>
+
+    <span class="n">number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">snapshot</span> <span class="o">=</span> <span class="n">pinned</span> <span class="k">if</span> <span class="n">pinned</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">number</span> <span class="o">==</span> <span class="n">final</span> <span class="k">else</span> <span class="n">snapshot_at</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">pinned</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="k">return</span>
+        <span class="n">metadata</span> <span class="o">=</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"partition_values"</span><span class="p">]</span>
+        <span class="n">identity</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fsspec_kafka_ingestion"</span><span class="p">)</span>
+        <span class="n">segment</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fsspec_kafka_segment"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">identity</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">segment</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">number</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"destination is not a Kafka archive segment"</span><span class="p">)</span>
+        <span class="n">archive</span> <span class="o">=</span> <span class="p">(</span><span class="n">identity</span><span class="p">,</span> <span class="n">segment</span> <span class="ow">and</span> <span class="n">segment</span><span class="p">[</span><span class="s2">"archive_id"</span><span class="p">],</span> <span class="n">segment</span> <span class="ow">and</span> <span class="n">segment</span><span class="p">[</span><span class="s2">"batches"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">initial</span> <span class="o">=</span> <span class="n">archive</span>
+        <span class="k">if</span> <span class="n">archive</span> <span class="o">!=</span> <span class="n">initial</span> <span class="ow">or</span> <span class="p">(</span><span class="n">segment</span> <span class="ow">and</span> <span class="n">segment</span><span class="p">[</span><span class="s2">"number"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">number</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"archive segment identity changed"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="n">final</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">snapshot</span>
+            <span class="k">return</span>
+        <span class="n">sealed</span> <span class="o">=</span> <span class="n">segment</span> <span class="ow">and</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">complete</span> <span class="ow">and</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"receipts"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">generation</span> <span class="o">==</span> <span class="n">segment</span><span class="p">[</span><span class="s2">"batches"</span><span class="p">]</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">number</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pinned</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">sealed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"receipt points beyond the end of the archive"</span><span class="p">)</span>
+        <span class="k">yield</span> <span class="n">snapshot</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">sealed</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">number</span> <span class="o">+=</span> <span class="mi">1</span></div>
 
 </pre></div>
 

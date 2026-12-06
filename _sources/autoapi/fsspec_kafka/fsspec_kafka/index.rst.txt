@@ -210,7 +210,7 @@ Module Contents
    .. py:method:: get(name: str, options: str, schema: pyarrow.Schema | None) -> NativeValueCodec
 
 
-.. py:class:: RustKafkaIngestor(config: dict[str, str], destination: str, storage_options: dict[str, str | bool | int | float], identity: tuple[str, str, int, int | None], limits: tuple[int, int, int, int, int, int], timeout: float)
+.. py:class:: RustKafkaIngestor(config: dict[str, str], destination: str, storage_options: dict[str, str | bool | int | float], identity: tuple[str, str, int, int | None], limits: tuple[int, int, int, int, int, int], timeout: float, batches_per_segment: int | None = None)
 
    .. py:property:: next_offset
       :type: int

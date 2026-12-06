@@ -18,6 +18,14 @@ Classes
    fsspec_kafka.ingestion.KafkaIngestor
 
 
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka.ingestion.archive_snapshots
+
+
 Module Contents
 ---------------
 
@@ -56,6 +64,12 @@ Module Contents
    .. py:attribute:: max_history_reads
       :type:  int
       :value: 256
+
+
+
+   .. py:attribute:: batches_per_segment
+      :type:  int | None
+      :value: None
 
 
 
@@ -111,5 +125,10 @@ Module Contents
 
 
    .. py:method:: __exit__(exc_type, exc_value, traceback)
+
+
+.. py:function:: archive_snapshots(destination, *, through=None, storage_options=None, **read_limits)
+
+   Yield each segment's snapshot in order, optionally pinned to an ingestion receipt.
 
 
