@@ -470,6 +470,10 @@ fn transactional_partitions_skip_markers_and_aborted_messages() {
     }
     let fs = filesystem(&bootstrap);
 
+    // A commit can be acknowledged before its marker is visible to read_committed consumers.
+    // Wait for both committed records before fixing the snapshot's end offset.
+    let mut tail = fs.stream(&topic.name, StreamStart::Beginning).unwrap();
+    poll_messages(&mut tail, 2);
     let batches = read_parquet(&fs, &format!("{}/0.parquet", topic.name));
     let values = batches
         .iter()

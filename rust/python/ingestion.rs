@@ -25,7 +25,7 @@ pub struct PyIngestor {
 #[pymethods]
 impl PyIngestor {
     #[new]
-    #[pyo3(signature=(config, destination, storage_options, identity, limits, timeout, batches_per_segment=None))]
+    #[pyo3(signature=(config, destination, storage_options, identity, limits, timeout, batches_per_segment=None, value_format=None))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
@@ -36,7 +36,9 @@ impl PyIngestor {
         limits: Limits,
         timeout: f64,
         batches_per_segment: Option<u64>,
+        value_format: Option<&crate::value::NativeValueCodec>,
     ) -> PyResult<Self> {
+        let value_format = value_format.map(|codec| codec.0.clone());
         let timeout = duration(timeout)?;
         py.detach(|| {
             let backend =
@@ -46,6 +48,7 @@ impl PyIngestor {
             let mut options = IngestOptions::new(identity.0, identity.1, identity.2);
             options.start_offset = identity.3;
             options.batches_per_segment = batches_per_segment;
+            options.value_format = value_format;
             options.batch_size = limits.0;
             options.max_batch_bytes = limits.1;
             options.sink.parts = PartLimits {

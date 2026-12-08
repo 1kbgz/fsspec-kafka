@@ -126,6 +126,7 @@ class RustKafkaIngestor:
         limits: tuple[int, int, int, int, int, int],
         timeout: float,
         batches_per_segment: int | None = None,
+        value_format: NativeValueCodec | None = None,
     ) -> None: ...
     @property
     def next_offset(self) -> int: ...

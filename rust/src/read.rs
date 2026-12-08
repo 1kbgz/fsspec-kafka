@@ -215,6 +215,16 @@ pub(crate) fn message_batch(
     value: &ValueFormat,
     messages: &[Message],
 ) -> FsResult<RecordBatch> {
+    message_batch_bounded(topic_name, schema, value, messages, None)
+}
+
+pub(crate) fn message_batch_bounded(
+    topic_name: &str,
+    schema: &SchemaRef,
+    value: &ValueFormat,
+    messages: &[Message],
+    memory_limit: Option<usize>,
+) -> FsResult<RecordBatch> {
     let inputs = messages
         .iter()
         .map(|m| m.value.as_deref())
@@ -222,6 +232,28 @@ pub(crate) fn message_batch(
     let codec = value.codec();
     let decoded = codec.decode(&inputs)?;
     crate::value::validate_decoded(codec.as_ref(), &inputs, &decoded)?;
+    if let Some(limit) = memory_limit {
+        // A small encoded batch can repeat a large key or header for thousands of rows.
+        let mut bytes = decoded.values.get_buffer_memory_size();
+        for (message, &rows) in messages.iter().zip(&decoded.rows_per_message) {
+            let mut envelope = topic_name
+                .len()
+                .saturating_add(64)
+                .saturating_add(message.key.as_ref().map_or(0, Vec::len));
+            for (key, value) in &message.headers {
+                envelope = envelope
+                    .saturating_add(8)
+                    .saturating_add(key.len())
+                    .saturating_add(value.as_ref().map_or(0, Vec::len));
+            }
+            bytes = bytes.saturating_add(rows.saturating_mul(envelope));
+            if bytes >= limit {
+                return Err(crate::value::invalid(
+                    "decoded records and repeated Kafka headers exceed writer memory limit",
+                ));
+            }
+        }
+    }
     let mut value_row = UInt64Builder::new();
     let mut topic = StringBuilder::new();
     let mut partition = Int32Builder::new();

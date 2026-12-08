@@ -8,7 +8,7 @@ from typing import Any, BinaryIO
 
 import pyarrow as pa
 from fsspec import AbstractFileSystem
-from fsspec_data import DataSource, Facet, Node
+from fsspec_data import DataSource, DecodedBatchStream, Facet, Node, ScanRequest
 from pyarrow import ipc
 
 _INFO_FIELDS = {"name", "type", "size", "size_known"}
@@ -64,11 +64,13 @@ class KafkaDataSource(DataSource, AbstractFileSystem):
         self,
         path: str,
         *,
+        request: ScanRequest | None = None,
         batch_size: int = 1024,
         row_limit: int | None = None,
         byte_limit: int | None = None,
-    ) -> pa.RecordBatchReader:
-        del batch_size, row_limit, byte_limit
+    ) -> DecodedBatchStream | pa.RecordBatchReader:
+        if request is not None:
+            return super().scan(path, request=request, batch_size=batch_size, row_limit=row_limit, byte_limit=byte_limit)
         return ipc.open_stream(self._open_table(path))
 
     def open_raw(self, path: str) -> BinaryIO:

@@ -644,3 +644,88 @@ fn receipt_failure_in_one_table_and_bounded_restart_across_many_segments() {
         ErrorKind::Conflict,
     );
 }
+
+#[test]
+fn decoded_archive_resumes_from_message_offsets_after_a_lost_ack() {
+    use crate::{ValueCodecOptions, DEFAULT_VALUE_FORMATS};
+    use arrow::array::UInt64Array;
+
+    let broker = Broker::sample();
+    let fs = Arc::new(FaultFs::default());
+    let value_schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int64, false)]));
+    let settings = ValueCodecOptions {
+        schema: Some(value_schema.clone()),
+        ..Default::default()
+    };
+    let format = DEFAULT_VALUE_FORMATS.configure("arrow", &settings).unwrap();
+    let records =
+        RecordBatch::try_new(value_schema, vec![Arc::new(Int64Array::from(vec![5, 8]))]).unwrap();
+    let encoded = format.codec().encode(&records, 1024 * 1024).unwrap();
+    assert_eq!(encoded.len(), 1);
+    broker.0.lock().unwrap().messages[0]
+        .value
+        .clone_from(&encoded[0].value);
+    let mut limited = options();
+    limited.value_format = Some(format.clone());
+    limited.sink.parts.target_part_bytes = 32 * 1024;
+    limited.sink.parts.memory_limit = 64 * 1024;
+    broker.0.lock().unwrap().messages[0]
+        .headers
+        .push(("large".into(), Some(vec![1; 40 * 1024])));
+    let mut limited =
+        PartitionIngestor::open(Arc::new(broker.clone()), fs.clone(), "/limited", limited).unwrap();
+    let err = limited.poll(Duration::ZERO).unwrap_err();
+    assert!(err.to_string().contains("repeated Kafka headers"), "{err}");
+    assert_eq!(limited.next_offset(), 0);
+    broker.0.lock().unwrap().messages[0].headers.pop();
+    let start = |format| {
+        let mut options = options();
+        options.batch_size = 1;
+        options.value_format = format;
+        PartitionIngestor::open(Arc::new(broker.clone()), fs.clone(), "/table", options)
+    };
+    let mut first = start(Some(format.clone())).unwrap();
+    fs.inject(Fault::DelayManifest);
+    assert_kind(first.poll(Duration::ZERO), ErrorKind::UnknownOutcome);
+    drop(first);
+    fs.deliver().remove(0).unwrap();
+    assert_kind(start(None), ErrorKind::Conflict);
+    let mut changed = settings.clone();
+    changed
+        .options
+        .insert("max_rows_per_message".into(), 512.into());
+    assert_kind(
+        start(Some(
+            DEFAULT_VALUE_FORMATS.configure("arrow", &changed).unwrap(),
+        )),
+        ErrorKind::Conflict,
+    );
+
+    let mut resumed = start(Some(
+        DEFAULT_VALUE_FORMATS.configure("arrow", &settings).unwrap(),
+    ))
+    .unwrap();
+    assert_eq!(resumed.next_offset(), 1);
+    let receipt = resumed.poll(Duration::ZERO).unwrap().unwrap();
+    assert_eq!((receipt.next_offset, receipt.publication.num_rows), (3, 3));
+    let batch = rows(fs.clone());
+    assert_eq!(offsets(&batch), vec![0, 0, 2]);
+    let partitions = batch
+        .column_by_name("partition")
+        .unwrap()
+        .as_any()
+        .downcast_ref::<Int32Array>()
+        .unwrap();
+    assert_eq!(partitions.values().as_ref(), &[0, 0, 0]);
+    let ordinal = batch
+        .column_by_name("value_row")
+        .unwrap()
+        .as_any()
+        .downcast_ref::<UInt64Array>()
+        .unwrap();
+    assert_eq!(ordinal.iter().collect::<Vec<_>>(), [Some(0), Some(1), None]);
+    // The final message is malformed IPC. No checkpoint may cover it.
+    assert!(resumed.poll(Duration::ZERO).is_err());
+    assert_eq!(start(Some(format)).unwrap().next_offset(), 3);
+    assert_eq!(rows(fs).num_rows(), 3);
+}

@@ -33,6 +33,8 @@ pub struct IngestOptions {
     /// Opt in on creation. Existing archives remember their segment size.
     pub batches_per_segment: Option<u64>,
     pub sink: SinkOptions,
+    /// Decode one output row per record. None archives the original message bytes.
+    pub value_format: Option<crate::ConfiguredValueCodec>,
 }
 impl IngestOptions {
     pub fn new(source_id: impl Into<String>, topic: impl Into<String>, partition: i32) -> Self {
@@ -45,6 +47,7 @@ impl IngestOptions {
             batches_per_segment: None,
             max_batch_bytes: 8 * 1024 * 1024,
             sink: SinkOptions::default(),
+            value_format: None,
         }
     }
 }
@@ -56,6 +59,8 @@ struct Identity {
     topic: String,
     partition: i32,
     start_offset: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    value_format: Option<String>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -223,6 +228,7 @@ pub struct PartitionIngestor {
     rollover: bool,
     messages: Option<Box<dyn LiveMessages>>,
     writer: FileDataSink,
+    schema: SchemaRef,
     options: IngestOptions,
     next_offset: i64,
     pending: Option<i64>,
@@ -259,6 +265,10 @@ impl PartitionIngestor {
         {
             return Err(error(ErrorKind::NotFound, "Kafka partition not found"));
         }
+        let schema = options.value_format.as_ref().map_or_else(schema, |v| {
+            crate::message_schema(fsspec_data::DataFormat::Arrow, &v.value)
+        });
+        let value_format = options.value_format.as_ref().map(|v| v.identity.clone());
         let root = root.into();
         let limits = ReadLimits {
             max_manifest_bytes: options.sink.max_manifest_bytes,
@@ -276,6 +286,12 @@ impl PartitionIngestor {
                 })?;
                 let identity: Identity = serde_json::from_value(value.clone())
                     .map_err(|e| error(ErrorKind::Corrupt, e.to_string()))?;
+                if identity.value_format != value_format {
+                    return Err(error(
+                        ErrorKind::Conflict,
+                        "archive value format, schema or settings changed",
+                    ));
+                }
                 if identity.version != 1
                     || identity.source_id != options.source_id
                     || identity.topic != options.topic
@@ -290,7 +306,7 @@ impl PartitionIngestor {
                     ));
                 }
                 if s.manifest().deleted
-                    || s.manifest().schema != *schema()
+                    || s.manifest().schema != *schema
                     || s.manifest().progress_unit != "rows"
                     || s.manifest().kind == PublicationKind::Replace
                 {
@@ -309,6 +325,7 @@ impl PartitionIngestor {
             topic: options.topic.clone(),
             partition: options.partition,
             start_offset,
+            value_format,
         };
         options.sink.partition_values.insert(
             IDENTITY.into(),
@@ -377,7 +394,7 @@ impl PartitionIngestor {
             } else {
                 WriteMode::Create
             },
-            schema(),
+            schema.clone(),
             options.sink.clone(),
         )?;
         if let Some(snapshot) = snapshot {
@@ -415,6 +432,7 @@ impl PartitionIngestor {
             rollover: false,
             messages: Some(messages),
             writer,
+            schema,
             options,
             next_offset,
             pending: None,
@@ -435,7 +453,7 @@ impl PartitionIngestor {
                 self.destination.clone(),
                 path,
                 WriteMode::Create,
-                schema(),
+                self.schema.clone(),
                 self.options.sink.clone(),
             )?;
             self.segment = Some(next);
@@ -505,7 +523,16 @@ impl PartitionIngestor {
                 .checked_add(1)
                 .ok_or_else(|| error(ErrorKind::Invalid, "Kafka offset overflow"))?;
         }
-        let batch = archive_batch(&self.options.topic, &batch)?;
+        let batch = match &self.options.value_format {
+            Some(format) => crate::read::message_batch_bounded(
+                &self.options.topic,
+                &self.schema,
+                &format.value,
+                &batch,
+                Some(self.options.sink.parts.memory_limit),
+            )?,
+            None => archive_batch(&self.options.topic, &batch)?,
+        };
         let key = format!("kafka:{}:{next}", self.next_offset);
         self.writer
             .write_batch(self.writer.position(), &key, &batch)?;
