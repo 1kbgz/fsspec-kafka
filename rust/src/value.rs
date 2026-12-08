@@ -7,6 +7,7 @@ use arrow::datatypes::SchemaRef;
 use fsspec_data::AvroFraming;
 use fsspec_rs::{FsError, FsResult};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use crate::read::{nullable_fields, ValueFormat};
 
@@ -145,6 +146,30 @@ impl ValueFormatRegistry {
             .ok_or_else(|| invalid(format!("unknown value format: {name}")))?
             .create(options)
     }
+    /// Retain the selected codec and its configuration for resumable archives.
+    pub fn configure(
+        &self,
+        name: &str,
+        options: &ValueCodecOptions,
+    ) -> FsResult<ConfiguredValueCodec> {
+        let name = normalize(name)?;
+        let codec = self.get(&name, options)?;
+        // Compare settings across processes without putting codec options into a manifest.
+        let mut settings = serde_json::json!([
+            options.schema.as_deref(),
+            options.avro_schema,
+            options.avro_writers,
+            options.schema_id,
+            options.options,
+            codec.schema().map(AsRef::as_ref),
+        ]);
+        settings.sort_all_objects();
+        let fingerprint = Sha256::digest(settings.to_string().as_bytes());
+        Ok(ConfiguredValueCodec {
+            identity: format!("{name}:{fingerprint:x}"),
+            value: ValueFormat::registered(codec, false)?,
+        })
+    }
     /// Installed names without importing entry points.
     pub fn names(&self) -> Vec<String> {
         let mut names: std::collections::BTreeSet<_> = self.builtins.keys().cloned().collect();
@@ -180,6 +205,19 @@ pub(crate) fn normalize(name: &str) -> FsResult<String> {
 }
 pub(crate) fn invalid(message: impl Into<String>) -> FsError {
     FsError::InvalidArgument(message.into())
+}
+
+/// Codec resolved once from a registry, with the identity used to resume an archive.
+#[derive(Clone, Debug)]
+pub struct ConfiguredValueCodec {
+    pub(crate) identity: String,
+    pub(crate) value: ValueFormat,
+}
+
+impl ConfiguredValueCodec {
+    pub fn codec(&self) -> Arc<dyn ValueCodec> {
+        self.value.codec()
+    }
 }
 
 #[derive(Clone)]

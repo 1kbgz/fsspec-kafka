@@ -7,7 +7,15 @@ import pyarrow as pa
 import pytest
 from fsspec_data import ManifestTable
 
-from fsspec_kafka import IngestOptions, KafkaFileSystem, KafkaIngestor, ProducerMessage, TransactionalProducer, archive_snapshots
+from fsspec_kafka import (
+    DEFAULT_VALUE_FORMATS,
+    IngestOptions,
+    KafkaFileSystem,
+    KafkaIngestor,
+    ProducerMessage,
+    TransactionalProducer,
+    archive_snapshots,
+)
 
 BOOTSTRAP = os.environ.get("KAFKA_TEST_BOOTSTRAP", "")
 pytestmark = pytest.mark.skipif(not BOOTSTRAP, reason="KAFKA_TEST_BOOTSTRAP not set")
@@ -100,7 +108,7 @@ def test_segmented_archive_survives_process_exit_after_old_history_bound(tmp_pat
                 "-c",
                 """
 import os, sys, time
-from fsspec_kafka import IngestOptions, KafkaIngestor
+from fsspec_kafka import DEFAULT_VALUE_FORMATS, IngestOptions, KafkaIngestor
 broker, topic, path = sys.argv[1:]
 worker = KafkaIngestor({"bootstrap.servers": broker}, topic, 0, path, source_id=topic,
                        options=IngestOptions(batch_size=1, batches_per_segment=8, max_history_reads=16))
@@ -144,5 +152,50 @@ raise RuntimeError("archive did not reach the crash checkpoint")
         with pytest.raises(OSError) as exc:
             KafkaIngestor(config, topic, 0, destination, source_id=topic)
         assert vars(exc.value)["kind"] == "conflict"
+    finally:
+        fs.rmdir(topic)
+
+
+def test_decoded_archive_repeats_offsets_and_resumes_across_segments(tmp_path):
+    schema = pa.schema([("ids", pa.list_(pa.int64()))])
+    batch = pa.record_batch([[[7, 8], []]], schema=schema)
+    codec = DEFAULT_VALUE_FORMATS.get("arrow", schema=schema)
+    [(count, payload)] = codec.encode(batch, 1024 * 1024)
+    assert count == 2
+    config = {"bootstrap.servers": BOOTSTRAP}
+    fs = KafkaFileSystem(**config, allow_admin=True, partitions=1, skip_instance_cache=True)
+    topic = f"fsspec-decoded-{uuid.uuid4().hex}"
+    root = str(tmp_path / "decoded")
+    fs.mkdir(topic)
+    try:
+        with TransactionalProducer(config, transactional_id=topic) as producer:
+            sent = producer.produce(
+                topic,
+                [
+                    ProducerMessage(payload, key=b"a", partition=0, headers=(("x", b"1"), ("x", None))),
+                    ProducerMessage(None, key=b"a", partition=0),
+                ],
+            )
+        with KafkaIngestor(
+            config, topic, 0, root, source_id=topic, value_format=codec, options=IngestOptions(batch_size=1, batches_per_segment=1)
+        ) as first:
+            published = publish(first, 2)
+            assert published["next_offset"] == sent[0].offset + 1
+        for changed in (None, DEFAULT_VALUE_FORMATS.get("arrow", schema=pa.schema([("id", pa.int64())]))):
+            with pytest.raises(OSError) as exc:
+                KafkaIngestor(config, topic, 0, root, source_id=topic, value_format=changed)
+            assert exc.value.kind == "conflict"
+        with KafkaIngestor(config, topic, 0, root, source_id=topic, value_format=DEFAULT_VALUE_FORMATS.get("arrow", schema=schema)) as second:
+            assert second.next_offset == published["next_offset"]
+            last = publish(second, 1)
+            assert last["next_offset"] == sent[1].offset + 1
+        rows = [row for snap in archive_snapshots(root, through=last) for batch in snap.scan() for row in batch.to_pylist()]
+        assert [(r["partition"], r["offset"], r["value_row"]) for r in rows] == [
+            (0, sent[0].offset, 0),
+            (0, sent[0].offset, 1),
+            (0, sent[1].offset, None),
+        ]
+        assert [r["value"] for r in rows] == [{"ids": [7, 8]}, {"ids": []}, None]
+        assert rows[0]["headers"] == rows[1]["headers"] == [("x", b"1"), ("x", None)]
     finally:
         fs.rmdir(topic)

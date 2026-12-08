@@ -1,4 +1,4 @@
-"""Archive original Kafka messages in manifest-published Parquet tables."""
+"""Archive Kafka messages in manifest-published Parquet tables."""
 
 from __future__ import annotations
 
@@ -27,9 +27,23 @@ class KafkaIngestor:
 
     source_id identifies the cluster/topic incarnation. Change it when replacing
     either; it is stored with the table and must not contain credentials.
+    Pass a codec from a ValueFormatRegistry as value_format to write decoded rows.
     """
 
-    def __init__(self, config, topic, partition, destination, *, source_id, start_offset=None, storage_options=None, options=None, timeout=10.0):
+    def __init__(
+        self,
+        config,
+        topic,
+        partition,
+        destination,
+        *,
+        source_id,
+        start_offset=None,
+        storage_options=None,
+        options=None,
+        timeout=10.0,
+        value_format=None,
+    ):
         options = options or IngestOptions()
         self._native = RustKafkaIngestor(
             dict(config),
@@ -39,6 +53,7 @@ class KafkaIngestor:
             options._limits(),
             timeout,
             options.batches_per_segment,
+            value_format,
         )
 
     @property

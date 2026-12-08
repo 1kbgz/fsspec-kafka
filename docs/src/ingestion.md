@@ -42,7 +42,7 @@ A receipt contains `next_offset` and the fsspec-data `publication` receipt. Publ
 
 The context manager closes on exit. It does not mark a table complete. Idle polls also leave the table open. No consumer-group offsets are committed.
 
-## Archive schema
+## Original-message archive schema
 
 | Column         | Arrow type | Nullable | Contents                                                  |
 | -------------- | ---------- | -------- | --------------------------------------------------------- |
@@ -57,6 +57,27 @@ The context manager closes on exit. It does not mark a table complete. Idle poll
 For example, `[["x", null], ["x", []], ["x", [255]]]` preserves duplicate header names, order, null values, empty values and arbitrary bytes. Value formats are not decoded. Archive columns use primitive Arrow types supported by the released manifest writer.
 
 For a single table, readers use `fsspec_data.ManifestTable(destination).snapshot().scan()`. For either layout, `archive_snapshots` yields published snapshots in partition order. Source identity and the initial offset are stored in the manifest's `partition_values["fsspec_kafka_ingestion"]` field.
+
+## Decoded archive schema
+
+Pass a configured value format to archive one row per decoded record. Omitting `value_format` selects the original-message schema.
+
+```python
+import pyarrow as pa
+from fsspec_kafka import DEFAULT_VALUE_FORMATS, KafkaIngestor
+
+schema = pa.schema([("order_id", pa.int64()), ("amount", pa.float64())])
+orders = DEFAULT_VALUE_FORMATS.get("arrow", schema=schema)
+with KafkaIngestor(
+    {"bootstrap.servers": "rp:9092"}, "orders", 0, "/archive/decoded-orders/0",
+    source_id="production-orders-v1", value_format=orders,
+) as ingestor:
+    receipt = ingestor.poll(timeout=1.0)
+```
+
+Each row includes its Kafka `topic`, `partition`, `offset`, `timestamp`, `key`, and ordered `headers`. Decoded fields appear under `value`. Batched codecs also include `value_row`, numbered from zero within each message. A tombstone produces one row with a null value. The writer publishes all records from a message together and resumes at the next Kafka offset.
+
+Reopen with the same format name, schema, and codec settings. The manifest stores a fingerprint of the settings. For custom codecs, register a new format name if a decoder changes how it interprets the same inputs.
 
 ## Segmented archives
 
@@ -97,7 +118,7 @@ Other failures require reopening from committed progress. Source identity mismat
 | `max_manifest_bytes`  | 8 MiB   | Encoded manifest size                                                                         |
 | `max_history_reads`   | 256     | Manifest discovery and receipt-history read budget                                            |
 
-An oversized message fails before publication. One consumed message may be retained for the next batch when it would exceed the current byte limit. Broker buffers, JSON expansion and internal codec allocations are not a hard process-memory cap.
+An oversized message fails before publication. Decoded archives check the decoded buffers and repeated envelope bytes against the writer memory limit before expanding the headers. One consumed message may be retained for the next batch when it would exceed the current byte limit. Broker buffers, JSON expansion and internal codec allocations are not a hard process-memory cap.
 
 Receipt lookup searches only the active table. For a segmented archive, choose a segment size within `max_history_reads` and small enough for one segment's part list to fit in `max_manifest_bytes`. Manifest discovery must also fit its read budget. For a single-table archive, lookup cost and manifest size continue to grow with publication count.
 

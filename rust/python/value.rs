@@ -5,8 +5,8 @@ use arrow::{
     datatypes::SchemaRef,
 };
 use fsspec_kafka::{
-    DecodedValues, EncodedValue, ValueCodec, ValueCodecOptions, ValueFormatRegistry,
-    DEFAULT_VALUE_FORMATS,
+    ConfiguredValueCodec, DecodedValues, EncodedValue, ValueCodec, ValueCodecOptions,
+    ValueFormatRegistry, DEFAULT_VALUE_FORMATS,
 };
 use fsspec_rs::{FsError, FsResult};
 use pyo3::{
@@ -213,13 +213,13 @@ impl NativeValueFormatRegistry {
             .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
         options.schema = schema.map(import_schema).transpose()?;
         self.registry()
-            .get(name, &options)
+            .configure(name, &options)
             .map(NativeValueCodec)
             .map_err(fs_error)
     }
 }
 #[pyclass]
-struct NativeValueCodec(Arc<dyn ValueCodec>);
+pub(crate) struct NativeValueCodec(pub(crate) ConfiguredValueCodec);
 #[pymethods]
 impl NativeValueCodec {
     fn encode<'py>(
@@ -229,17 +229,17 @@ impl NativeValueCodec {
         max_value_bytes: usize,
     ) -> PyResult<Vec<(usize, Option<Bound<'py, PyBytes>>)>> {
         let batch = import_batch(batch)?;
-        let budget = self
-            .0
+        let codec = self.0.codec();
+        let budget = codec
             .max_message_bytes()
             .unwrap_or(usize::MAX)
             .min(max_value_bytes);
-        let values = self.0.encode(&batch, budget).map_err(fs_error)?;
+        let values = codec.encode(&batch, budget).map_err(fs_error)?;
         let mut remaining = batch.num_rows();
         for value in &values {
             if value.rows == 0
                 || value.rows > remaining
-                || (!self.0.batched() && value.rows != 1)
+                || (!codec.batched() && value.rows != 1)
                 || (value.value.is_none() && value.rows != 1)
             {
                 return Err(pyo3::exceptions::PyValueError::new_err(
@@ -269,6 +269,7 @@ impl NativeValueCodec {
         inputs: Vec<Option<Vec<u8>>>,
     ) -> PyResult<(Py<PyAny>, Vec<usize>)> {
         self.0
+            .codec()
             .decode(&inputs.iter().map(|v| v.as_deref()).collect::<Vec<_>>())
             .map_err(fs_error)
             .and_then(|v| {

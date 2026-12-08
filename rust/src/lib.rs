@@ -12,8 +12,8 @@ mod value;
 #[cfg(test)]
 mod value_tests;
 pub use value::{
-    register_value_format, DecodedValues, EncodedValue, RegisteredValue, ValueCodec,
-    ValueCodecFactory, ValueCodecOptions, ValueFormatDiscovery, ValueFormatRegistry,
+    register_value_format, ConfiguredValueCodec, DecodedValues, EncodedValue, RegisteredValue,
+    ValueCodec, ValueCodecFactory, ValueCodecOptions, ValueFormatDiscovery, ValueFormatRegistry,
     DEFAULT_VALUE_FORMATS,
 };
 mod factory;
