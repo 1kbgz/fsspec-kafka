@@ -30,6 +30,7 @@ services:
       - start
       - --mode=dev-container
       - --smp=1
+      - --memory=1G
       # The schema registry connects to 127.0.0.1:9092 inside the container, so that
       # listener advertises itself; clients on the host use the external one.
       - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:9093
