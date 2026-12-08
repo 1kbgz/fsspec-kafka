@@ -1,0 +1,44 @@
+test_archive_s3
+===============
+
+.. py:module:: test_archive_s3
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_archive_s3.BOOTSTRAP
+   test_archive_s3.ENDPOINT
+   test_archive_s3.pytestmark
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_archive_s3.writer
+   test_archive_s3.minio_options
+   test_archive_s3.publish_one
+   test_archive_s3.test_decoded_s3_archive_recovers_after_publication
+
+
+Module Contents
+---------------
+
+.. py:data:: BOOTSTRAP
+
+.. py:data:: ENDPOINT
+
+.. py:data:: pytestmark
+
+.. py:function:: writer(topic, destination)
+
+.. py:function:: minio_options()
+
+.. py:function:: publish_one(worker)
+
+.. py:function:: test_decoded_s3_archive_recovers_after_publication()
+

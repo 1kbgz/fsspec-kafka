@@ -186,6 +186,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../test_archive_s3/index.html">
+      <span class="fd-link-text">test_archive_s3</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../test_sink_options/index.html">
       <span class="fd-link-text">test_sink_options</span>
     </a>
@@ -268,6 +273,9 @@
     <a href="#test_storage_options.test_storage_options_are_librdkafka_properties">test_storage_options_are_librdkafka_properties()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_storage_options.test_ingestor_rejects_nested_destination_options">test_ingestor_rejects_nested_destination_options()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_storage_options.test_unknown_librdkafka_properties_are_rejected">test_unknown_librdkafka_properties_are_rejected()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -326,25 +334,28 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_storage_options_are_librdkafka_properties" title="test_storage_options.test_storage_options_are_librdkafka_properties"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_storage_options_are_librdkafka_properties</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_unknown_librdkafka_properties_are_rejected" title="test_storage_options.test_unknown_librdkafka_properties_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unknown_librdkafka_properties_are_rejected</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_ingestor_rejects_nested_destination_options" title="test_storage_options.test_ingestor_rejects_nested_destination_options"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_ingestor_rejects_nested_destination_options</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_options_are_rejected" title="test_storage_options.test_invalid_options_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_options_are_rejected</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_unknown_librdkafka_properties_are_rejected" title="test_storage_options.test_unknown_librdkafka_properties_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_unknown_librdkafka_properties_are_rejected</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_value_options_are_rejected" title="test_storage_options.test_invalid_value_options_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_value_options_are_rejected</span></code></a>(options)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_options_are_rejected" title="test_storage_options.test_invalid_options_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_options_are_rejected</span></code></a>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_value_schemas_can_be_fsspec_data_schemas" title="test_storage_options.test_value_schemas_can_be_fsspec_data_schemas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_value_schemas_can_be_fsspec_data_schemas</span></code></a>(tmp_path)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_value_options_are_rejected" title="test_storage_options.test_invalid_value_options_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_value_options_are_rejected</span></code></a>(options)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_confluent_schema_references_are_rejected" title="test_storage_options.test_confluent_schema_references_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_confluent_schema_references_are_rejected</span></code></a>(monkeypatch)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_value_schemas_can_be_fsspec_data_schemas" title="test_storage_options.test_value_schemas_can_be_fsspec_data_schemas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_value_schemas_can_be_fsspec_data_schemas</span></code></a>(tmp_path)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_filesystem_pickles_from_its_options" title="test_storage_options.test_filesystem_pickles_from_its_options"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_filesystem_pickles_from_its_options</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_confluent_schema_references_are_rejected" title="test_storage_options.test_confluent_schema_references_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_confluent_schema_references_are_rejected</span></code></a>(monkeypatch)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_stream_starts_are_rejected" title="test_storage_options.test_invalid_stream_starts_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_stream_starts_are_rejected</span></code></a>(start)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_storage_options.test_filesystem_pickles_from_its_options" title="test_storage_options.test_filesystem_pickles_from_its_options"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_filesystem_pickles_from_its_options</span></code></a>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_storage_options.test_invalid_stream_starts_are_rejected" title="test_storage_options.test_invalid_stream_starts_are_rejected"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_invalid_stream_starts_are_rejected</span></code></a>(start)</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -365,6 +376,11 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="test_storage_options.test_storage_options_are_librdkafka_properties">
 <span class="sig-prename descclassname"><span class="pre">test_storage_options.</span></span><span class="sig-name descname"><span class="pre">test_storage_options_are_librdkafka_properties</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_storage_options.test_storage_options_are_librdkafka_properties" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_storage_options.test_ingestor_rejects_nested_destination_options">
+<span class="sig-prename descclassname"><span class="pre">test_storage_options.</span></span><span class="sig-name descname"><span class="pre">test_ingestor_rejects_nested_destination_options</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#test_storage_options.test_ingestor_rejects_nested_destination_options" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -455,6 +471,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_storage_options.test_storage_options_are_librdkafka_properties">test_storage_options_are_librdkafka_properties()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_storage_options.test_ingestor_rejects_nested_destination_options">test_ingestor_rejects_nested_destination_options()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_storage_options.test_unknown_librdkafka_properties_are_rejected">test_unknown_librdkafka_properties_are_rejected()</a>

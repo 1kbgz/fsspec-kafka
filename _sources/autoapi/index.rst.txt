@@ -15,6 +15,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_registry/index
    /autoapi/test_ingestion/index
    /autoapi/test_filesystem/index
+   /autoapi/test_archive_s3/index
    /autoapi/test_sink_options/index
    /autoapi/test_transactions/index
    /autoapi/test_value_formats/index

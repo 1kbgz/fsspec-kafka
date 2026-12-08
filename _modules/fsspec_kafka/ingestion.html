@@ -590,6 +590,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_archive_s3/index.html">
+      <span class="fd-link-text">test_archive_s3</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_sink_options/index.html">
       <span class="fd-link-text">test_sink_options</span>
     </a>
@@ -669,6 +674,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.filesystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">_property</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">RustKafkaIngestor</span>
 
 
@@ -717,10 +723,15 @@ window.runMermaid = runMermaid;</script>
         <span class="n">value_format</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">IngestOptions</span><span class="p">()</span>
+        <span class="n">destination_options</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">dict</span><span class="p">(</span><span class="n">storage_options</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"storage_options values must be strings, booleans or numbers"</span><span class="p">)</span>
+            <span class="n">destination_options</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">_property</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">RustKafkaIngestor</span><span class="p">(</span>
             <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">),</span>
             <span class="n">destination</span><span class="p">,</span>
-            <span class="nb">dict</span><span class="p">(</span><span class="n">storage_options</span> <span class="ow">or</span> <span class="p">{}),</span>
+            <span class="n">destination_options</span><span class="p">,</span>
             <span class="p">(</span><span class="n">source_id</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">partition</span><span class="p">,</span> <span class="n">start_offset</span><span class="p">),</span>
             <span class="n">options</span><span class="o">.</span><span class="n">_limits</span><span class="p">(),</span>
             <span class="n">timeout</span><span class="p">,</span>

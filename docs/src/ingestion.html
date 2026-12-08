@@ -184,6 +184,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_archive_s3/index.html">
+      <span class="fd-link-text">test_archive_s3</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_sink_options/index.html">
       <span class="fd-link-text">test_sink_options</span>
     </a>
@@ -296,6 +301,7 @@
 <p>The destination is a native fsspec-rs URL, such as a local path or S3 URL. <code class="docutils literal notranslate"><span class="pre">storage_options</span></code> configures that destination. Publication requires durable, atomic create-if-absent and consistent reads. Support for conditional operations does not certify a particular remote store.</p>
 <p><code class="docutils literal notranslate"><span class="pre">source_id</span></code> is a caller-managed, non-secret identifier for the cluster and topic incarnation. It must change when either is replaced. Broker addresses and credentials are not stored in manifests. The ingestor does not detect topic recreation automatically. Consumer isolation settings must remain consistent across restarts. The default is <code class="docutils literal notranslate"><span class="pre">read_committed</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">start_offset</span></code> defaults to the current low watermark for a new table. Construction publishes an empty initial manifest with that starting offset. Reopening uses the saved offset, even if no messages have been published. An explicit <code class="docutils literal notranslate"><span class="pre">start_offset</span></code> on reopening must equal the original starting offset.</p>
+<p>For S3, pass the same destination options to the writer and to <code class="docutils literal notranslate"><span class="pre">archive_snapshots</span></code>. For example, <code class="docutils literal notranslate"><span class="pre">storage_options={&quot;endpoint_url&quot;:</span> <span class="pre">&quot;http://localhost:59000&quot;,</span> <span class="pre">&quot;region&quot;:</span> <span class="pre">&quot;us-east-1&quot;,</span> <span class="pre">&quot;virtual_hosted_style_request&quot;:</span> <span class="pre">False}</span></code> selects a local path-style endpoint. Supply credentials through the environment or the <code class="docutils literal notranslate"><span class="pre">key</span></code> and <code class="docutils literal notranslate"><span class="pre">secret</span></code> options. The bucket must already exist.</p>
 <p>The destination is owned by the ingestor. External appends, replacements, reordering and compaction are unsupported. Concurrent attempts can race to publish a generation, but only one can win. A losing writer must reopen before consuming more messages.</p>
 </section>
 <section id="methods-and-progress">
@@ -416,6 +422,16 @@
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">through</span></code> pins the archive to that publication. Without it, iteration reads each segment’s latest snapshot and stops at the first open segment, explicit finish, or unpublished successor. Old receipts and generations remain readable after rollover. Pass <code class="docutils literal notranslate"><span class="pre">storage_options</span></code> and any <code class="docutils literal notranslate"><span class="pre">ManifestTable</span></code> read limits to the iterator. Rust callers can open each table with <code class="docutils literal notranslate"><span class="pre">archive_segment_path(root,</span> <span class="pre">number)</span></code> and pin the receipt’s generation.</p>
+<p>For a decoded archive on S3, Polars can read one Arrow batch at a time from a saved receipt.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_kafka</span><span class="w"> </span><span class="kn">import</span> <span class="n">archive_snapshots</span>
+
+<span class="k">for</span> <span class="n">snapshot</span> <span class="ow">in</span> <span class="n">archive_snapshots</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">through</span><span class="o">=</span><span class="n">receipt</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="n">storage_options</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">scan</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"partition"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">]):</span>
+        <span class="n">orders</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">from_arrow</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"partition"</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"value"</span><span class="p">)</span><span class="o">.</span><span class="n">struct</span><span class="o">.</span><span class="n">field</span><span class="p">(</span><span class="s2">"order_id"</span><span class="p">))</span>
+        <span class="n">process</span><span class="p">(</span><span class="n">orders</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 <section id="recovery-and-errors">
 <h2>Recovery and errors<a class="headerlink" href="#recovery-and-errors" title="Link to this heading">¶</a></h2>
