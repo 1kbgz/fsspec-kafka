@@ -5,7 +5,7 @@ from typing import ClassVar
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from fsspec_data import DataViewFileSystem, Facet
+from fsspec_data import DataViewFileSystem, Facet, ScanRequest
 
 from fsspec_kafka.describe import KafkaDataSource
 
@@ -101,6 +101,11 @@ def test_tables_read_the_arrow_encoding_of_each_node(fs):
         "events/b",
     ]
     assert fs.open_raw("state/a").read() == b"a"
+
+
+def test_scan_request_projects_rows_after_an_offset(fs):
+    rows = fs.scan("orders/0", request=ScanRequest(columns=["value"], row_offset=1), row_limit=1)
+    assert pa.Table.from_batches(list(rows)).to_pydict() == {"value": [b"b"]}
 
 
 def test_metadata_adds_topic_and_partition_details_to_the_entry(fs):

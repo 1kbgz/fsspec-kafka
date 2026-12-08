@@ -184,7 +184,7 @@ def test_decoded_archive_repeats_offsets_and_resumes_across_segments(tmp_path):
         for changed in (None, DEFAULT_VALUE_FORMATS.get("arrow", schema=pa.schema([("id", pa.int64())]))):
             with pytest.raises(OSError) as exc:
                 KafkaIngestor(config, topic, 0, root, source_id=topic, value_format=changed)
-            assert exc.value.kind == "conflict"
+            assert vars(exc.value)["kind"] == "conflict"
         with KafkaIngestor(config, topic, 0, root, source_id=topic, value_format=DEFAULT_VALUE_FORMATS.get("arrow", schema=schema)) as second:
             assert second.next_offset == published["next_offset"]
             last = publish(second, 1)
