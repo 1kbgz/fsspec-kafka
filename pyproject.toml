@@ -50,6 +50,7 @@ develop = [
     "mdformat-myst",
     "mdformat-tables>=1",
     "pandas",
+    "polars",
     "pyarrow",
     "pytest",
     "pytest-benchmark",

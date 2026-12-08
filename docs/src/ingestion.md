@@ -24,6 +24,8 @@ The destination is a native fsspec-rs URL, such as a local path or S3 URL. `stor
 
 `start_offset` defaults to the current low watermark for a new table. Construction publishes an empty initial manifest with that starting offset. Reopening uses the saved offset, even if no messages have been published. An explicit `start_offset` on reopening must equal the original starting offset.
 
+For S3, pass the same destination options to the writer and to `archive_snapshots`. For example, `storage_options={"endpoint_url": "http://localhost:59000", "region": "us-east-1", "virtual_hosted_style_request": False}` selects a local path-style endpoint. Supply credentials through the environment or the `key` and `secret` options. The bucket must already exist.
+
 The destination is owned by the ingestor. External appends, replacements, reordering and compaction are unsupported. Concurrent attempts can race to publish a generation, but only one can win. A losing writer must reopen before consuming more messages.
 
 ## Methods and progress
@@ -97,6 +99,18 @@ for snapshot in archive_snapshots(destination, through=receipt):
 ```
 
 `through` pins the archive to that publication. Without it, iteration reads each segment's latest snapshot and stops at the first open segment, explicit finish, or unpublished successor. Old receipts and generations remain readable after rollover. Pass `storage_options` and any `ManifestTable` read limits to the iterator. Rust callers can open each table with `archive_segment_path(root, number)` and pin the receipt's generation.
+
+For a decoded archive on S3, Polars can read one Arrow batch at a time from a saved receipt.
+
+```python
+import polars as pl
+from fsspec_kafka import archive_snapshots
+
+for snapshot in archive_snapshots(destination, through=receipt, storage_options=storage_options):
+    for batch in snapshot.scan(columns=["partition", "offset", "value"]):
+        orders = pl.from_arrow(batch).select("partition", "offset", pl.col("value").struct.field("order_id"))
+        process(orders)
+```
 
 ## Recovery and errors
 

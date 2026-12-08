@@ -5,7 +5,7 @@ import fsspec
 import pyarrow as pa
 import pytest
 
-from fsspec_kafka import KafkaFileSystem, KafkaHistoryFileSystem, KafkaRecordsFileSystem, KafkaTimeFileSystem
+from fsspec_kafka import KafkaFileSystem, KafkaHistoryFileSystem, KafkaIngestor, KafkaRecordsFileSystem, KafkaTimeFileSystem
 
 # Nothing listens here; librdkafka connects only when a request is made.
 OPTIONS = {"bootstrap.servers": "127.0.0.1:1", "skip_instance_cache": True}
@@ -31,6 +31,11 @@ def test_kafka_protocols_are_registered(protocol, cls):
 def test_storage_options_are_librdkafka_properties():
     fs = fsspec.filesystem("kafka", **OPTIONS, **{"enable.ssl.certificate.verification": False, "message.max.bytes": 2_000_000})
     assert isinstance(fs, KafkaFileSystem)
+
+
+def test_ingestor_rejects_nested_destination_options():
+    with pytest.raises(TypeError, match="storage_options values"):
+        KafkaIngestor({}, "orders", 0, "s3://bucket/orders", source_id="orders", storage_options={"endpoint_url": ["localhost"]})
 
 
 def test_unknown_librdkafka_properties_are_rejected():

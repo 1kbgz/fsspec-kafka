@@ -126,24 +126,26 @@ COMPOSE_FILE ?= ci/docker-compose.yml
 KAFKA_TEST_BOOTSTRAP ?= 127.0.0.1:59092
 KAFKA_TEST_KERBEROS_BOOTSTRAP ?= localhost:59094
 KAFKA_TEST_SCHEMA_REGISTRY ?= http://127.0.0.1:58081
+KAFKA_TEST_MINIO_ENDPOINT ?= http://127.0.0.1:59000
 # Not exported, so plain `make test` does not trigger the gated tests.
 
 .PHONY: kafka-up kafka-wait kafka-down kafka-logs test-integration
 
-kafka-up:  ## start the Redpanda, KDC, and Kerberos Kafka fixtures
+kafka-up:  ## start the Redpanda, MinIO, KDC, and Kerberos Kafka fixtures
 	$(COMPOSE) -f $(COMPOSE_FILE) up -d --build
 
-kafka-wait:  ## block until both brokers accept connections
-	@echo "waiting for redpanda + kerberos kafka to become ready..."
+kafka-wait:  ## wait for the brokers, schema registry, and object store
+	@echo "waiting for Kafka integration fixtures..."
 	@for i in $$(seq 1 60); do \
 		if $(COMPOSE) -f $(COMPOSE_FILE) exec -T redpanda rpk cluster health --exit-when-healthy >/dev/null 2>&1 \
+			&& curl -sf "$(KAFKA_TEST_MINIO_ENDPOINT)/minio/health/ready" >/dev/null \
 			&& curl -sf "$(KAFKA_TEST_SCHEMA_REGISTRY)/subjects" >/dev/null \
 			&& $(COMPOSE) -f $(COMPOSE_FILE) exec -T kafka-kerberos /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka-kerberos:9092 >/dev/null 2>&1; then \
-			echo "brokers ready"; exit 0; \
+			echo "fixtures ready"; exit 0; \
 		fi; \
 		sleep 2; \
 	done; \
-	echo "timed out waiting for brokers"; $(COMPOSE) -f $(COMPOSE_FILE) ps; exit 1
+	echo "timed out waiting for Kafka integration fixtures"; $(COMPOSE) -f $(COMPOSE_FILE) ps; exit 1
 
 kafka-down:  ## stop the fixtures and remove their volumes
 	$(COMPOSE) -f $(COMPOSE_FILE) down -v
@@ -156,6 +158,7 @@ test-integration:  ## run the env-gated integration tests against running fixtur
 	KAFKA_TEST_BOOTSTRAP="$(KAFKA_TEST_BOOTSTRAP)" \
 	KAFKA_TEST_KERBEROS_BOOTSTRAP="$(KAFKA_TEST_KERBEROS_BOOTSTRAP)" \
 	KAFKA_TEST_SCHEMA_REGISTRY="$(KAFKA_TEST_SCHEMA_REGISTRY)" \
+	KAFKA_TEST_MINIO_ENDPOINT="$(KAFKA_TEST_MINIO_ENDPOINT)" \
 	KRB5_CONFIG="$(CURDIR)/ci/kerberos/krb5.conf" \
 	KRB5CCNAME="FILE:$(CURDIR)/ci/kerberos/keytabs/client.ccache" \
 	python -m pytest -v fsspec_kafka/tests/integration --cov=fsspec_kafka --cov-append --cov-report term-missing --cov-report xml
