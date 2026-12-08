@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 
+from .filesystem import _property
 from .fsspec_kafka import RustKafkaIngestor
 
 
@@ -45,10 +46,15 @@ class KafkaIngestor:
         value_format=None,
     ):
         options = options or IngestOptions()
+        destination_options = {}
+        for name, value in dict(storage_options or {}).items():
+            if not isinstance(value, (str, bool, int, float)):
+                raise TypeError("storage_options values must be strings, booleans or numbers")
+            destination_options[name] = _property(value)
         self._native = RustKafkaIngestor(
             dict(config),
             destination,
-            dict(storage_options or {}),
+            destination_options,
             (source_id, topic, partition, start_offset),
             options._limits(),
             timeout,
