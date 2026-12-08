@@ -130,7 +130,7 @@ Module Contents
    .. py:method:: schema(path: str) -> pyarrow.Schema
 
 
-   .. py:method:: scan(path: str, *, batch_size: int = 1024, row_limit: int | None = None, byte_limit: int | None = None) -> pyarrow.RecordBatchReader
+   .. py:method:: scan(path: str, *, request: fsspec_data.ScanRequest | None = None, batch_size: int = 1024, row_limit: int | None = None, byte_limit: int | None = None) -> fsspec_data.DecodedBatchStream | pyarrow.RecordBatchReader
 
 
    .. py:method:: open_raw(path: str) -> BinaryIO

@@ -21,6 +21,7 @@ Functions
    test_ingestion.publish
    test_ingestion.test_original_messages_resume_independently_per_partition
    test_ingestion.test_segmented_archive_survives_process_exit_after_old_history_bound
+   test_ingestion.test_decoded_archive_repeats_offsets_and_resumes_across_segments
 
 
 Module Contents
@@ -35,4 +36,6 @@ Module Contents
 .. py:function:: test_original_messages_resume_independently_per_partition(tmp_path)
 
 .. py:function:: test_segmented_archive_survives_process_exit_after_old_history_bound(tmp_path)
+
+.. py:function:: test_decoded_archive_repeats_offsets_and_resumes_across_segments(tmp_path)
 

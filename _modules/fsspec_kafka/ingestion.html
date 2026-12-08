@@ -662,7 +662,7 @@ window.runMermaid = runMermaid;</script>
 </nav>
       <div class="fd-prose">
   <h1>Source code for fsspec_kafka.ingestion</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Archive original Kafka messages in manifest-published Parquet tables."""</span>
+<span></span><span class="sd">"""Archive Kafka messages in manifest-published Parquet tables."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -699,9 +699,23 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    source_id identifies the cluster/topic incarnation. Change it when replacing</span>
 <span class="sd">    either; it is stored with the table and must not contain credentials.</span>
+<span class="sd">    Pass a codec from a ValueFormatRegistry as value_format to write decoded rows.</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">partition</span><span class="p">,</span> <span class="n">destination</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source_id</span><span class="p">,</span> <span class="n">start_offset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">config</span><span class="p">,</span>
+        <span class="n">topic</span><span class="p">,</span>
+        <span class="n">partition</span><span class="p">,</span>
+        <span class="n">destination</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">source_id</span><span class="p">,</span>
+        <span class="n">start_offset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">storage_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+        <span class="n">value_format</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
         <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">IngestOptions</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">RustKafkaIngestor</span><span class="p">(</span>
             <span class="nb">dict</span><span class="p">(</span><span class="n">config</span><span class="p">),</span>
@@ -711,6 +725,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">options</span><span class="o">.</span><span class="n">_limits</span><span class="p">(),</span>
             <span class="n">timeout</span><span class="p">,</span>
             <span class="n">options</span><span class="o">.</span><span class="n">batches_per_segment</span><span class="p">,</span>
+            <span class="n">value_format</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="nd">@property</span>

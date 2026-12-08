@@ -30,6 +30,7 @@ Functions
    test_describe.fs
    test_describe.test_nodes_follow_the_kind_of_each_entry
    test_describe.test_tables_read_the_arrow_encoding_of_each_node
+   test_describe.test_scan_request_projects_rows_after_an_offset
    test_describe.test_metadata_adds_topic_and_partition_details_to_the_entry
    test_describe.test_data_views_render_kafka_nodes_as_files
 
@@ -181,6 +182,8 @@ Module Contents
 .. py:function:: test_nodes_follow_the_kind_of_each_entry(fs)
 
 .. py:function:: test_tables_read_the_arrow_encoding_of_each_node(fs)
+
+.. py:function:: test_scan_request_projects_rows_after_an_offset(fs)
 
 .. py:function:: test_metadata_adds_topic_and_partition_details_to_the_entry(fs)
 
