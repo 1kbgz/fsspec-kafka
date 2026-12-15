@@ -6,6 +6,7 @@ from sys import platform
 
 import fsspec_rs
 import pytest
+from fsspec_data import fsspec_data as data_native
 from fsspec_rs.fsspec_rs import protocols
 
 import fsspec_kafka
@@ -80,3 +81,20 @@ def test_shared_filesystem_factory_uses_python_value_registry(lib):
         if fs:
             lib.fsspec_fs_release(fs)
             lib.fsspec_string_free(path)
+
+
+@pytest.mark.skipif(platform == "win32", reason="Windows does not resolve imports through a DLL handle")
+def test_extension_links_the_shared_data_registry():
+    from fsspec_kafka import fsspec_kafka as native
+
+    if not native.linked_to_libfsspec():
+        pytest.skip("direct build")
+
+    def registry(module):
+        get_registry = CDLL(module.__file__).fsspec_data_registry_v1
+        get_registry.restype = c_void_p
+        return get_registry()
+
+    handle = registry(data_native)
+    assert handle
+    assert registry(native) == handle
