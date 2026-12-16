@@ -1,6 +1,7 @@
 """The kafka protocol is registered in libfsspec, so any consumer of the shared library can open it."""
 
 from ctypes import CDLL, POINTER, Structure, byref, c_char_p, c_size_t, c_void_p, string_at
+from importlib import import_module
 from pathlib import Path
 from sys import platform
 
@@ -80,3 +81,20 @@ def test_shared_filesystem_factory_uses_python_value_registry(lib):
         if fs:
             lib.fsspec_fs_release(fs)
             lib.fsspec_string_free(path)
+
+
+@pytest.mark.skipif(platform == "win32", reason="Windows does not resolve imports through a DLL handle")
+def test_extension_links_the_shared_data_registry():
+    from fsspec_kafka import fsspec_kafka as native
+
+    if not native.linked_to_libfsspec():
+        pytest.skip("direct build")
+
+    def registry(module):
+        get_registry = CDLL(module.__file__).fsspec_data_registry_v1
+        get_registry.restype = c_void_p
+        return get_registry()
+
+    handle = registry(import_module("fsspec_data.fsspec_data"))
+    assert handle
+    assert registry(native) == handle
