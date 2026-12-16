@@ -1,12 +1,12 @@
 """The kafka protocol is registered in libfsspec, so any consumer of the shared library can open it."""
 
 from ctypes import CDLL, POINTER, Structure, byref, c_char_p, c_size_t, c_void_p, string_at
+from importlib import import_module
 from pathlib import Path
 from sys import platform
 
 import fsspec_rs
 import pytest
-from fsspec_data import fsspec_data as data_native
 from fsspec_rs.fsspec_rs import protocols
 
 import fsspec_kafka
@@ -95,6 +95,6 @@ def test_extension_links_the_shared_data_registry():
         get_registry.restype = c_void_p
         return get_registry()
 
-    handle = registry(data_native)
+    handle = registry(import_module("fsspec_data.fsspec_data"))
     assert handle
     assert registry(native) == handle
