@@ -2,7 +2,8 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, SupportsFloat, SupportsIndex, dataclass_transform
+from operator import index
+from typing import TYPE_CHECKING, Annotated, Any, SupportsFloat, SupportsIndex, dataclass_transform
 
 try:
     import pydantic
@@ -29,7 +30,12 @@ def _options(cls):
             except ValidationError as exc:
                 # Pydantic's hide_input_in_errors only applies to str(exc).
                 errors = [
-                    InitErrorDetails(type=error["type"], loc=error["loc"], ctx=error.get("ctx", {}), input="<redacted>")
+                    InitErrorDetails(
+                        type=error["type"],
+                        loc=error["loc"][:1] + ("[key]",) if error["loc"][-1:] == ("[key]",) else error["loc"],
+                        ctx=error.get("ctx", {}),
+                        input="<redacted>",
+                    )
                     for error in exc.errors(include_input=False)
                 ]
                 raise ValidationError.from_exception_data(exc.title, errors, hide_input=True) from None
@@ -40,17 +46,31 @@ def _options(cls):
     return dataclass(cls, frozen=True, kw_only=True)
 
 
+def _normalize_index(value):
+    if isinstance(value, SupportsIndex) and not isinstance(value, bool):
+        return index(value)
+    return value
+
+
+if _PYDANTIC_V2 and not TYPE_CHECKING:
+    from pydantic import BeforeValidator
+
+    _NativeInt = Annotated[int, BeforeValidator(_normalize_index)]
+else:
+    _NativeInt = int
+
+
 @_options
 class KafkaFileSystemOptions:
     """Kafka view and codec settings. Dotted properties go to librdkafka."""
 
     timeout: float = 10.0
-    window_size: int = 10_000
+    window_size: _NativeInt = 10_000
     list_format: str = "arrow"
-    batch_size: int = 1024
+    batch_size: _NativeInt = 1024
     allow_admin: bool = False
-    partitions: int = -1
-    replication: int = -1
+    partitions: _NativeInt = -1
+    replication: _NativeInt = -1
     topic_config: Mapping[str, Any] | None = field(default=None, repr=False)
     source_id: str | None = None
     value_format: str = "binary"
@@ -69,9 +89,10 @@ class KafkaFileSystemOptions:
         if not 0 <= float(self.timeout) < float(2**64):
             raise ValueError("timeout must be finite, nonnegative and in range")
         for name in ("window_size", "batch_size", "partitions", "replication"):
-            value = getattr(self, name)
-            if not isinstance(value, int) or isinstance(value, bool):
+            value = _normalize_index(getattr(self, name))
+            if type(value) is not int:
                 raise TypeError(f"{name} must be an integer")
+            object.__setattr__(self, name, value)
         if self.window_size <= 0 or self.batch_size <= 0:
             raise ValueError("window_size and batch_size must be positive")
         for name in ("allow_admin", "flatten_value"):

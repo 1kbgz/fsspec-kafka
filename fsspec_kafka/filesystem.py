@@ -96,7 +96,7 @@ class KafkaFileSystem(KafkaDataSource):
         **storage_options,
     ):
         super().__init__(**{key: storage_options.pop(key) for key in _FSSPEC_OPTIONS & storage_options.keys()})
-        self.storage_options_type(
+        options = self.storage_options_type(
             timeout=timeout,
             window_size=window_size,
             list_format=list_format,
@@ -123,12 +123,12 @@ class KafkaFileSystem(KafkaDataSource):
             view=self._view,
             time_bucket=time_bucket,
             timeout=timeout,
-            window_size=window_size,
+            window_size=options.window_size,
             list_format=list_format,
-            batch_size=batch_size,
+            batch_size=options.batch_size,
             allow_admin=allow_admin,
-            partitions=partitions,
-            replication=replication,
+            partitions=options.partitions,
+            replication=options.replication,
             topic_config={key: _property(value) for key, value in (topic_config or {}).items()},
             value_format=value_format,
             value_options=json.dumps(value_options or {}),

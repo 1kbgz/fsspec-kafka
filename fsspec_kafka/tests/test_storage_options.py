@@ -134,3 +134,24 @@ def test_kafka_validates_named_options_without_changing_passthrough():
     assert open_kafka_sink.storage_options_type(metadata_topic="orders_metadata").metadata_topic == "orders_metadata"  # ty: ignore[missing-attribute]
     with pytest.raises(ValueError, match="metadata_topic"):
         open_kafka_sink("kafka://orders", OPTIONS)
+
+
+def test_kafka_preserves_integer_like_native_options():
+    class WindowSize:
+        def __index__(self):
+            return 5
+
+    window_size = WindowSize()
+    fs = KafkaFileSystem(**OPTIONS, window_size=window_size)
+
+    assert fs.storage_options["window_size"] is window_size
+    assert fs.storage_options_type(window_size=window_size).window_size == 5
+
+
+def test_kafka_validation_does_not_display_invalid_mapping_keys():
+    with pytest.raises((TypeError, ValueError)) as exc:
+        KafkaFileSystem.storage_options_type(topic_config={("secret",): "setting"})  # ty: ignore[invalid-argument-type]
+    assert "secret" not in str(exc.value)
+    error_json = getattr(exc.value, "json", None)
+    if callable(error_json):
+        assert "secret" not in error_json()
