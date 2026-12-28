@@ -1,0 +1,176 @@
+fsspec_kafka._storage_options
+=============================
+
+.. py:module:: fsspec_kafka._storage_options
+
+.. autoapi-nested-parse::
+
+   Kafka filesystem and sink settings owned by this provider.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   fsspec_kafka._storage_options.pydantic
+   fsspec_kafka._storage_options._PYDANTIC_V2
+   fsspec_kafka._storage_options._NativeInt
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   fsspec_kafka._storage_options.KafkaFileSystemOptions
+   fsspec_kafka._storage_options.KafkaSinkStorageOptions
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   fsspec_kafka._storage_options._options
+   fsspec_kafka._storage_options._normalize_index
+
+
+Module Contents
+---------------
+
+.. py:data:: pydantic
+   :value: None
+
+
+.. py:data:: _PYDANTIC_V2
+
+.. py:function:: _options(cls)
+
+.. py:function:: _normalize_index(value)
+
+.. py:data:: _NativeInt
+
+.. py:class:: KafkaFileSystemOptions
+
+   Kafka view and codec settings. Dotted properties go to librdkafka.
+
+
+   .. py:attribute:: timeout
+      :type:  float
+      :value: 10.0
+
+
+
+   .. py:attribute:: window_size
+      :type:  _NativeInt
+      :value: 10000
+
+
+
+   .. py:attribute:: list_format
+      :type:  str
+      :value: 'arrow'
+
+
+
+   .. py:attribute:: batch_size
+      :type:  _NativeInt
+      :value: 1024
+
+
+
+   .. py:attribute:: allow_admin
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: partitions
+      :type:  _NativeInt
+      :value: -1
+
+
+
+   .. py:attribute:: replication
+      :type:  _NativeInt
+      :value: -1
+
+
+
+   .. py:attribute:: topic_config
+      :type:  collections.abc.Mapping[str, Any] | None
+
+
+   .. py:attribute:: source_id
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: value_format
+      :type:  str
+      :value: 'binary'
+
+
+
+   .. py:attribute:: value_options
+      :type:  dict[str, Any] | None
+
+
+   .. py:attribute:: value_schema
+      :type:  Any
+
+
+   .. py:attribute:: flatten_value
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: key_column
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: partition_column
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: timestamp_column
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: headers_column
+      :type:  str | None
+      :value: None
+
+
+
+   .. py:attribute:: time_bucket
+      :type:  str
+      :value: 'millisecond'
+
+
+
+   .. py:method:: __post_init__()
+
+
+.. py:class:: KafkaSinkStorageOptions
+
+   The positioned sink needs one metadata topic and librdkafka properties.
+
+
+   .. py:attribute:: metadata_topic
+      :type:  str
+
+
+   .. py:method:: __post_init__()
+
+

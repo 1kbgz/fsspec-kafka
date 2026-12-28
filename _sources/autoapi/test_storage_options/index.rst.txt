@@ -27,6 +27,10 @@ Functions
    test_storage_options.test_confluent_schema_references_are_rejected
    test_storage_options.test_filesystem_pickles_from_its_options
    test_storage_options.test_invalid_stream_starts_are_rejected
+   test_storage_options.test_source_factory_advertises_the_filesystem_options
+   test_storage_options.test_kafka_validates_named_options_without_changing_passthrough
+   test_storage_options.test_kafka_preserves_integer_like_native_options
+   test_storage_options.test_kafka_validation_does_not_display_invalid_mapping_keys
 
 
 Module Contents
@@ -53,4 +57,12 @@ Module Contents
 .. py:function:: test_filesystem_pickles_from_its_options()
 
 .. py:function:: test_invalid_stream_starts_are_rejected(start)
+
+.. py:function:: test_source_factory_advertises_the_filesystem_options(protocol)
+
+.. py:function:: test_kafka_validates_named_options_without_changing_passthrough()
+
+.. py:function:: test_kafka_preserves_integer_like_native_options()
+
+.. py:function:: test_kafka_validation_does_not_display_invalid_mapping_keys()
 

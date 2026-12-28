@@ -97,6 +97,9 @@ Module Contents
 
 
 
+   .. py:attribute:: storage_options_type
+
+
    .. py:attribute:: root_marker
       :value: ''
 

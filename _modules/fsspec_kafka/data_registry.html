@@ -517,6 +517,11 @@ window.runMermaid = runMermaid;</script>
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/fsspec_kafka/_storage_options/index.html">
+      <span class="fd-link-text">fsspec_kafka._storage_options</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/fsspec_kafka/data_registry/index.html">
       <span class="fd-link-text">fsspec_kafka.data_registry</span>
     </a>
@@ -674,6 +679,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">url_to_fs</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_REGISTRY</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._storage_options</span><span class="w"> </span><span class="kn">import</span> <span class="n">KafkaFileSystemOptions</span><span class="p">,</span> <span class="n">KafkaSinkStorageOptions</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.sink</span><span class="w"> </span><span class="kn">import</span> <span class="n">KafkaTableSink</span>
 
 
@@ -701,6 +707,10 @@ window.runMermaid = runMermaid;</script>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Kafka sink URL requires a logical topic without an encoding suffix"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">KafkaTableSink</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">topic</span><span class="p">,</span> <span class="n">metadata_topic</span><span class="p">)</span></div>
 
+
+
+<span class="n">open_kafka_source</span><span class="o">.</span><span class="n">storage_options_type</span> <span class="o">=</span> <span class="n">KafkaFileSystemOptions</span>  <span class="c1"># ty: ignore[missing-attribute]</span>
+<span class="n">open_kafka_sink</span><span class="o">.</span><span class="n">storage_options_type</span> <span class="o">=</span> <span class="n">KafkaSinkStorageOptions</span>  <span class="c1"># ty: ignore[missing-attribute]</span>
 </pre></div>
 
       </div>

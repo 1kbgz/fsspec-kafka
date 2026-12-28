@@ -10,6 +10,7 @@ Submodules
 .. toctree::
    :maxdepth: 1
 
+   /autoapi/fsspec_kafka/_storage_options/index
    /autoapi/fsspec_kafka/data_registry/index
    /autoapi/fsspec_kafka/describe/index
    /autoapi/fsspec_kafka/filesystem/index
@@ -259,6 +260,9 @@ Package Contents
    .. py:attribute:: protocol
       :value: ('kafka', 'kafka+offset')
 
+
+
+   .. py:attribute:: storage_options_type
 
 
    .. py:attribute:: root_marker
