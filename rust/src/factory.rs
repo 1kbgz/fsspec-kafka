@@ -23,6 +23,13 @@ use crate::{KafkaFs, KafkaFsOptions, KafkaView, RdKafkaBackend, TimeLevel};
 /// librdkafka property, such as `bootstrap.servers`.
 pub struct KafkaFsFactory(pub KafkaView);
 
+impl KafkaFsFactory {
+    /// Describes the string options accepted by all Kafka views.
+    pub fn storage_options_schema(&self) -> &'static str {
+        include_str!("../schemas/kafka.json")
+    }
+}
+
 impl FilesystemFactory for KafkaFsFactory {
     fn create(&self, _path: &str, options: &FsOptions) -> FsResult<SharedFileSystem> {
         let mut config = HashMap::new();
@@ -122,6 +129,22 @@ fn parse<T: FromStr>(key: &str, value: &str) -> FsResult<T> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_options_schema_preserves_the_native_string_option_contract() {
+        let raw = KafkaFsFactory(KafkaView::Offset).storage_options_schema();
+        for (_, view) in PROTOCOLS {
+            assert_eq!(KafkaFsFactory(view).storage_options_schema(), raw);
+        }
+        let schema: serde_json::Value = serde_json::from_str(raw).unwrap();
+        assert_eq!(schema["properties"]["window_size"]["type"], "string");
+        assert_eq!(schema["properties"]["sasl.password"]["writeOnly"], true);
+        assert_eq!(
+            schema["patternProperties"]["^topic_config\\."]["type"],
+            "string"
+        );
+        assert_eq!(schema["additionalProperties"]["type"], "string");
+    }
+
     use super::*;
 
     fn options(pairs: &[(&str, &str)]) -> FsOptions {

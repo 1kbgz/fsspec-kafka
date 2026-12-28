@@ -1,0 +1,105 @@
+{
+  "type": "object",
+  "description": "Native Kafka view options and librdkafka properties, supplied as strings.",
+  "properties": {
+    "bootstrap.servers": {
+      "type": "string"
+    },
+    "timeout": {
+      "type": "string",
+      "default": "10",
+      "description": "Timeout in seconds."
+    },
+    "window_size": {
+      "type": "string",
+      "default": "10000"
+    },
+    "list_format": {
+      "type": "string",
+      "default": "arrow"
+    },
+    "batch_size": {
+      "type": "string",
+      "default": "1024"
+    },
+    "allow_admin": {
+      "type": "string",
+      "default": "false",
+      "enum": [
+        "true",
+        "false"
+      ]
+    },
+    "partitions": {
+      "type": "string",
+      "default": "-1"
+    },
+    "replication": {
+      "type": "string",
+      "default": "-1"
+    },
+    "time_bucket": {
+      "type": "string",
+      "default": "millisecond"
+    },
+    "key_column": {
+      "type": "string"
+    },
+    "partition_column": {
+      "type": "string"
+    },
+    "timestamp_column": {
+      "type": "string"
+    },
+    "headers_column": {
+      "type": "string"
+    },
+    "value_format": {
+      "type": "string",
+      "default": "binary"
+    },
+    "value_schema": {
+      "type": "string",
+      "description": "Arrow schema JSON."
+    },
+    "value_options": {
+      "type": "string",
+      "description": "JSON object of codec options."
+    },
+    "avro_schema": {
+      "type": "string",
+      "description": "Avro schema JSON."
+    },
+    "avro_writers": {
+      "type": "string",
+      "description": "JSON array of writer schema ID and schema pairs."
+    },
+    "value_schema_id": {
+      "type": "string"
+    },
+    "flatten_value": {
+      "type": "string",
+      "default": "false",
+      "enum": [
+        "true",
+        "false"
+      ]
+    },
+    "sasl.password": {
+      "type": "string",
+      "writeOnly": true
+    },
+    "ssl.key.password": {
+      "type": "string",
+      "writeOnly": true
+    }
+  },
+  "patternProperties": {
+    "^topic_config\\.": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": {
+    "type": "string"
+  }
+}
