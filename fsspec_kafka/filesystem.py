@@ -5,6 +5,7 @@ from datetime import datetime
 
 import fsspec
 
+from ._storage_options import KafkaFileSystemOptions
 from .describe import KafkaDataSource
 from .fsspec_kafka import RustKafkaFs
 
@@ -68,6 +69,7 @@ class KafkaFileSystem(KafkaDataSource):
     """
 
     protocol = ("kafka", "kafka+offset")
+    storage_options_type = KafkaFileSystemOptions
     root_marker = ""
     _view = "offset"
 
@@ -94,8 +96,26 @@ class KafkaFileSystem(KafkaDataSource):
         **storage_options,
     ):
         super().__init__(**{key: storage_options.pop(key) for key in _FSSPEC_OPTIONS & storage_options.keys()})
-        if source_id is not None and (not isinstance(source_id, str) or not source_id):
-            raise ValueError("source_id must be a nonempty string")
+        self.storage_options_type(
+            timeout=timeout,
+            window_size=window_size,
+            list_format=list_format,
+            batch_size=batch_size,
+            allow_admin=allow_admin,
+            partitions=partitions,
+            replication=replication,
+            topic_config=topic_config,
+            source_id=source_id,
+            value_format=value_format,
+            value_options=value_options,
+            value_schema=value_schema,
+            flatten_value=flatten_value,
+            key_column=key_column,
+            partition_column=partition_column,
+            timestamp_column=timestamp_column,
+            headers_column=headers_column,
+            time_bucket=time_bucket,
+        )
         self._watch_source_id = source_id
         self._watch_value_format = value_format
         self._rust = RustKafkaFs(

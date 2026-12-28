@@ -108,3 +108,29 @@ def test_invalid_stream_starts_are_rejected(start):
     fs = KafkaFileSystem(**OPTIONS)
     with pytest.raises((TypeError, ValueError)):
         fs.stream("orders", start=start)
+
+
+@pytest.mark.parametrize("protocol", ["kafka", "kafka+offset", "kafka+time", "kafka+records", "kafka+history"])
+def test_source_factory_advertises_the_filesystem_options(protocol):
+    from dataclasses import is_dataclass
+
+    from fsspec_kafka.data_registry import open_kafka_source
+
+    options = open_kafka_source.storage_options_type  # ty: ignore[missing-attribute]
+    assert options is fsspec.get_filesystem_class(protocol).storage_options_type
+    assert is_dataclass(options)
+    assert options(window_size=5).window_size == 5
+    assert "secret" not in repr(options(topic_config={"sasl.password": "secret"}))
+
+
+def test_kafka_validates_named_options_without_changing_passthrough():
+    from fsspec_kafka.data_registry import open_kafka_sink
+
+    schema = pa.schema([("id", pa.int64())])
+    cls = fsspec.get_filesystem_class("kafka")
+    assert cls.storage_options_type(value_schema=schema).value_schema is schema
+    with pytest.raises((TypeError, ValueError), match="allow_admin"):
+        cls(**OPTIONS, allow_admin=1)
+    assert open_kafka_sink.storage_options_type(metadata_topic="orders_metadata").metadata_topic == "orders_metadata"  # ty: ignore[missing-attribute]
+    with pytest.raises(ValueError, match="metadata_topic"):
+        open_kafka_sink("kafka://orders", OPTIONS)
